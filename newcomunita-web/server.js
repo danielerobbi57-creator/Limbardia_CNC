@@ -108,8 +108,6 @@ const schema = {
 		tappe: "Tappe",
 		passaggi: "Passaggi",
 		catechesi: "Catechesi",
-		gmgSeul: "Iscritto_GMG",
-		gmgSeulFallback: "Isritto_GMG",
 	},
 	diocesi: {
 		id: "ID",
@@ -184,55 +182,6 @@ const schema = {
 		dataInizio: "DataInizio",
 		giorni: "Giorni",
 	},
-	gmgSeul: {
-		id: "ID_iscritto",
-		diocesiId: "ID_Diocesi",
-		parrocchiaId: "ID_Parrocchia",
-		columns: [
-			"ID_iscritto",
-			"ID_Diocesi",
-			"ID_Parrocchia",
-			"id_comunità",
-			"flgAttesa",
-			"DataIscriz",
-			"Tipo",
-			"Cognome",
-			"Nome",
-			"Data di nascita",
-			"TipDoc",
-			"Documento",
-			"Telefono",
-			"E_Mail",
-			"Numero Bus",
-			"Note",
-			"Canc",
-			"Taglia",
-			"Età",
-			"Camera",
-			"Nstanza",
-			"flgBus",
-			"ScadDoc",
-			"Luogo",
-			"Prov",
-			"Stato",
-			"TesseraSan",
-			"Allergie",
-			"ID_VoloA",
-			"ID_VoloR",
-		],
-		booleanColumns: ["flgAttesa", "Canc", "flgBus"],
-		numberColumns: [
-			"ID_Diocesi",
-			"ID_Parrocchia",
-			"id_comunità",
-			"Tipo",
-			"Numero Bus",
-			"Nstanza",
-			"ID_VoloA",
-			"ID_VoloR",
-		],
-		dateColumns: ["DataIscriz", "Data di nascita", "ScadDoc"],
-	},
 };
 
 const rawConnection = ADODB.open(
@@ -291,34 +240,6 @@ const toText = (value) => {
 	return `'${escaped}'`;
 };
 
-const getGmgColumnType = (columnName) => {
-	const { gmgSeul } = schema;
-	if (gmgSeul.booleanColumns.includes(columnName)) {
-		return "boolean";
-	}
-	if (gmgSeul.numberColumns.includes(columnName)) {
-		return "number";
-	}
-	if (gmgSeul.dateColumns.includes(columnName)) {
-		return "date";
-	}
-	return "text";
-};
-
-const toGmgSqlValue = (columnName, value) => {
-	const type = getGmgColumnType(columnName);
-	if (type === "boolean") {
-		return toBoolean(Boolean(value));
-	}
-	if (type === "number") {
-		return toNumber(value);
-	}
-	if (type === "date") {
-		return formatAccessDate(value);
-	}
-	return toText(value);
-};
-
 const formatDbError = (error) => {
 	if (!error) {
 		return "Errore sconosciuto";
@@ -338,28 +259,6 @@ const formatDbError = (error) => {
 		return error.process.message;
 	}
 	return error.message || "Errore sconosciuto";
-};
-
-let resolvedGmgTableName = null;
-
-const resolveGmgTableName = async () => {
-	if (resolvedGmgTableName) {
-		return resolvedGmgTableName;
-	}
-
-	const candidates = [schema.tables.gmgSeul, schema.tables.gmgSeulFallback].filter(Boolean);
-	for (const tableName of candidates) {
-		try {
-			await connection.query(`SELECT TOP 1 * FROM ${q(tableName)}`);
-			resolvedGmgTableName = tableName;
-			return tableName;
-		} catch (_error) {
-			// try next candidate
-		}
-	}
-
-	resolvedGmgTableName = schema.tables.gmgSeul;
-	return resolvedGmgTableName;
 };
 
 const parseCookies = (cookieHeader) => {
@@ -750,168 +649,6 @@ app.get("/api/comunita", requireFullAccess, async (req, res) => {
 	}
 });
 
-app.get("/api/gmg-seul/schema", requireSectionAccess("gmg-seul"), (_req, res) => {
-	const { gmgSeul } = schema;
-	res.json({
-		columns: gmgSeul.columns.map((name) => ({ name, type: getGmgColumnType(name) })),
-	});
-});
-
-app.get("/api/gmg-seul", requireSectionAccess("gmg-seul"), async (req, res) => {
-	const { tables, gmgSeul, diocesi, parrocchia, comunita } = schema;
-	const { diocesiId, parrocchiaId } = req.query;
-	const filters = [];
-
-	if (diocesiId) {
-		const diocesiValue = toNumber(diocesiId);
-		filters.push(
-			`(g.${q(gmgSeul.diocesiId)} = ${diocesiValue} OR (g.${q(
-				gmgSeul.diocesiId
-			)} IS NULL AND p.${q(parrocchia.diocesiId)} = ${diocesiValue}))`
-		);
-	}
-	if (parrocchiaId) {
-		filters.push(`g.${q(gmgSeul.parrocchiaId)} = ${toNumber(parrocchiaId)}`);
-	}
-
-	const scope = getGestioneScope(req);
-	if (scope) {
-		filters.push(`g.${q(gmgSeul.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
-		filters.push(
-			`(g.${q(gmgSeul.diocesiId)} = ${toNumber(scope.diocesiId)} OR g.${q(
-				gmgSeul.diocesiId
-			)} IS NULL)`
-		);
-	}
-
-	const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
-	const gmgTableName = await resolveGmgTableName();
-	const sql = `SELECT
-			g.*, 
-			IIf(IsNull(d.${q(diocesi.descrizione)}), d2.${q(diocesi.descrizione)}, d.${q(
-			diocesi.descrizione
-		)}) AS diocesiDescrizione,
-			p.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
-			c.${q(comunita.comunita)} AS comunitaDescrizione
-		FROM (
-			(
-				${q(gmgTableName)} g
-				LEFT JOIN ${q(tables.diocesi)} d ON g.${q(gmgSeul.diocesiId)} = d.${q(diocesi.id)}
-			)
-			LEFT JOIN (
-				${q(tables.parrocchia)} p
-				LEFT JOIN ${q(tables.diocesi)} d2 ON p.${q(parrocchia.diocesiId)} = d2.${q(diocesi.id)}
-			) ON g.${q(gmgSeul.parrocchiaId)} = p.${q(parrocchia.id)}
-		)
-		LEFT JOIN ${q(tables.comunita)} c ON g.${q("id_comunità")} = c.${q(comunita.id)}
-		${where}
-		ORDER BY g.${q("Cognome")}, g.${q("Nome")}, g.${q(gmgSeul.id)}`;
-
-	try {
-		const rows = await connection.query(sql);
-		res.json(rows);
-	} catch (error) {
-		res.status(500).json({ error: formatDbError(error) });
-	}
-});
-
-app.get("/api/gmg-seul/comunita-options", requireSectionAccess("gmg-seul"), async (req, res) => {
-	const { tables, comunita } = schema;
-	const filters = [];
-	applyScopeFilters(req, filters, `c.${q(comunita.diocesiId)}`, `c.${q(comunita.parrocchiaId)}`);
-	const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
-	const sql = `SELECT
-			c.${q(comunita.id)} AS id,
-			c.${q(comunita.diocesiId)} AS diocesiId,
-			c.${q(comunita.parrocchiaId)} AS parrocchiaId,
-			c.${q(comunita.comunita)} AS comunita
-		FROM ${q(tables.comunita)} c
-		${where}
-		ORDER BY c.${q(comunita.diocesiId)}, c.${q(comunita.parrocchiaId)}, c.${q(comunita.comunita)}`;
-
-	try {
-		const rows = await connection.query(sql);
-		res.json(rows);
-	} catch (error) {
-		res.status(500).json({ error: formatDbError(error) });
-	}
-});
-
-app.post("/api/gmg-seul", requireWriteAccess("gmg-seul"), async (req, res) => {
-	const { gmgSeul } = schema;
-	const body = { ...(req.body || {}) };
-	const scope = getGestioneScope(req);
-	if (scope) {
-		body[gmgSeul.diocesiId] = scope.diocesiId;
-		body[gmgSeul.parrocchiaId] = scope.parrocchiaId;
-	}
-	const editableColumns = gmgSeul.columns.filter((column) => column !== gmgSeul.id);
-	const values = editableColumns.map((column) => [column, toGmgSqlValue(column, body[column])]);
-
-	const columnsList = values.map(([column]) => q(column)).join(", ");
-	const valuesList = values.map(([, value]) => value).join(", ");
-	const gmgTableName = await resolveGmgTableName();
-	const sql = `INSERT INTO ${q(gmgTableName)} (${columnsList}) VALUES (${valuesList})`;
-
-	try {
-		await connection.execute(sql);
-		res.json({ ok: true });
-	} catch (error) {
-		res.status(500).json({ error: formatDbError(error) });
-	}
-});
-
-app.put("/api/gmg-seul/:id", requireWriteAccess("gmg-seul"), async (req, res) => {
-	const { gmgSeul } = schema;
-	const body = { ...(req.body || {}) };
-	const scope = getGestioneScope(req);
-	if (scope) {
-		body[gmgSeul.diocesiId] = scope.diocesiId;
-		body[gmgSeul.parrocchiaId] = scope.parrocchiaId;
-	}
-	const id = req.params.id;
-	const editableColumns = gmgSeul.columns.filter((column) => column !== gmgSeul.id);
-	const updates = editableColumns.map((column) => `${q(column)} = ${toGmgSqlValue(column, body[column])}`);
-
-	const gmgTableName = await resolveGmgTableName();
-	const whereFilters = [`${q(gmgSeul.id)} = ${toNumber(id)}`];
-	if (scope) {
-		whereFilters.push(`${q(gmgSeul.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
-		whereFilters.push(
-			`(${q(gmgSeul.diocesiId)} = ${toNumber(scope.diocesiId)} OR ${q(gmgSeul.diocesiId)} IS NULL)`
-		);
-	}
-	const sql = `UPDATE ${q(gmgTableName)} SET ${updates.join(", ")} WHERE ${whereFilters.join(" AND ")}`;
-
-	try {
-		await connection.execute(sql);
-		res.json({ ok: true });
-	} catch (error) {
-		res.status(500).json({ error: formatDbError(error) });
-	}
-});
-
-app.delete("/api/gmg-seul/:id", requireWriteAccess("gmg-seul"), async (req, res) => {
-	const { gmgSeul } = schema;
-	const id = req.params.id;
-	const scope = getGestioneScope(req);
-	const gmgTableName = await resolveGmgTableName();
-	const filters = [`${q(gmgSeul.id)} = ${toNumber(id)}`];
-	if (scope) {
-		filters.push(`${q(gmgSeul.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
-		filters.push(
-			`(${q(gmgSeul.diocesiId)} = ${toNumber(scope.diocesiId)} OR ${q(gmgSeul.diocesiId)} IS NULL)`
-		);
-	}
-	const sql = `DELETE FROM ${q(gmgTableName)} WHERE ${filters.join(" AND ")}`;
-
-	try {
-		await connection.execute(sql);
-		res.json({ ok: true });
-	} catch (error) {
-		res.status(500).json({ error: formatDbError(error) });
-	}
-});
 
 app.post("/api/selezione/export-csv", requireFullAccess, async (req, res) => {
 	const body = req.body || {};
@@ -955,52 +692,6 @@ app.post("/api/selezione/export-csv", requireFullAccess, async (req, res) => {
 		res.json({ ok: true, filePath: csvExportPath, rows: normalizedRows.length });
 	} catch (error) {
 		res.status(500).json({ error: error.message || "Errore durante export CSV." });
-	}
-});
-
-app.post("/api/gmg-seul/export-csv", requireSectionAccess("gmg-seul"), async (req, res) => {
-	const body = req.body || {};
-	const rows = Array.isArray(body.rows) ? body.rows : [];
-	const normalizedRows = rows.map((row) => ({
-		id: String(row?.id ?? ""),
-		cognome: String(row?.cognome || ""),
-		nome: String(row?.nome || ""),
-		telefono: String(row?.telefono || ""),
-		email: String(row?.email || ""),
-		diocesi: String(row?.diocesi || ""),
-		parrocchia: String(row?.parrocchia || ""),
-	}));
-
-	if (!normalizedRows.length) {
-		res.status(400).json({ error: "Nessun record GMG SEUL da esportare." });
-		return;
-	}
-
-	const escapeCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-	const header = ["id", "cognome", "nome", "telefono", "email", "diocesi", "parrocchia"];
-	const lines = [header.join(",")];
-
-	normalizedRows.forEach((row) => {
-		lines.push(
-			[
-				escapeCsv(row.id),
-				escapeCsv(row.cognome),
-				escapeCsv(row.nome),
-				escapeCsv(row.telefono),
-				escapeCsv(row.email),
-				escapeCsv(row.diocesi),
-				escapeCsv(row.parrocchia),
-			].join(",")
-		);
-	});
-
-	const csvExportPath = path.join(CSV_EXPORT_DIR, "GMG_SEUL.csv");
-
-	try {
-		fs.writeFileSync(csvExportPath, `\uFEFF${lines.join("\r\n")}`, "utf8");
-		res.json({ ok: true, filePath: csvExportPath, rows: normalizedRows.length });
-	} catch (error) {
-		res.status(500).json({ error: error.message || "Errore durante export CSV GMG SEUL." });
 	}
 });
 

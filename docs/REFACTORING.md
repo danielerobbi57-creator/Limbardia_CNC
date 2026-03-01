@@ -74,48 +74,42 @@ newcomunita-web/
 
 ---
 
-## FASE 3 – Refactoring Frontend (Media priorità)
+## FASE 3 – Refactoring Frontend ✅ COMPLETATA
 
-### 3.1 – Modularizzazione di `app.js`
+### 3.1 – Modularizzazione di `app.js` ✅
 
-**Problema:** `app.js` è ~3000 righe non strutturate.  
-**Obiettivo:** Suddividere in moduli ES (usando `<script type="module">`) o bundle con Vite:
+**Problema:** `app.js` era ~3000 righe non strutturate.  
+**Soluzione applicata:** Suddiviso in moduli ES nativi (`<script type="module">`) senza bundler.
 
 ```
-public/js/
-├── state.js           # Oggetto state globale
-├── api.js             # Wrapper fetch per tutti gli endpoint
-├── sections/
-│   ├── comunita.js
-│   ├── diocesi.js
-│   ├── parrocchie.js
-│   ├── tappe.js
-│   ├── passaggi.js
-│   ├── catechesi.js
-│   ├── selezione.js
-│   └── gmg.js
-├── components/
-│   ├── modal.js       # Logica generica apertura/chiusura modali
-│   └── filters.js    # Logica filtri diocesi/parrocchia riusabili
-└── main.js            # Entry point: initApp
+public/
+├── auth.js              # Autenticazione (invariato, classic script)
+├── styles.css           # Stili (invariato)
+├── js/
+│   ├── main.js        # Entry point: initApp(), navigazione, event listener
+│   ├── state.js       # Oggetto state globale + refs DOM (els)
+│   ├── api.js         # apiFetch(): wrapper fetch centralizzato
+│   ├── utils.js       # Funzioni pure (date, filtri, select …)
+│   └── permissions.js # Controllo permessi + UI read-only
+└── sections/
+    ├── comunita.js    # CRUD comunità + altri fratelli
+    ├── diocesi.js     # CRUD diocesi
+    ├── parrocchie.js  # CRUD parrocchie
+    ├── tappe.js       # CRUD tappe
+    ├── passaggi.js    # CRUD passaggi + eliminazione bulk
+    ├── catechesi.js   # CRUD catechesi + filtri/sort + eliminazione bulk
+    ├── selezione.js   # Selezione Daniele + export CSV
+    └── dangerModal.js # Modale conferma operazioni distruttive
 ```
+
+**Bridge auth ↔ main:** `auth.js` (classic) chiama `window.initApp()` esposto da `js/main.js` (ES Module).  
+**File rimossi:** `public/app.js` (monolite), `public/api/index.php` (backend PHP alternativo inutilizzato).
 
 ---
 
-### 3.2 – Centralizzare le chiamate API
+### 3.2 – Centralizzare le chiamate API ✅
 
-**Problema:** I `fetch()` sono sparsi in tutto `app.js` senza gestione errori centralizzata.  
-**Soluzione:** Creare un modulo `api.js` con funzioni tipizzate e gestione automatica degli errori 401 (reindirizzo al login).
-
-```javascript
-// Esempio
-export const api = {
-  async get(path) { ... },
-  async post(path, body) { ... },
-  async put(path, body) { ... },
-  async del(path) { ... },
-};
-```
+**Soluzione applicata:** `js/api.js` esporta `apiFetch()` — gestisce automaticamente 401 (redirect login) e 403.
 
 ---
 
@@ -164,6 +158,7 @@ export const api = {
 | GMG SEUL CRUD                  | ✅ Funzionante |
 | Export CSV selezione           | ✅ Funzionante |
 | Export CSV GMG                 | ✅ Funzionante |
+| Modularizzazione frontend      | ✅ Completato  |
 | Ricerca testo libero           | ❌ Mancante   |
 | Paginazione liste              | ❌ Mancante   |
 | Export PDF                     | ❌ Mancante   |
@@ -172,4 +167,3 @@ export const api = {
 | Credenziali sicure (dotenv)    | ❌ Da fare    |
 | Rate limiting login            | ❌ Da fare    |
 | Modularizzazione backend       | ❌ Da fare    |
-| Modularizzazione frontend      | ❌ Da fare    |

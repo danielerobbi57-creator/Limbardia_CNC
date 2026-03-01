@@ -72,18 +72,6 @@ import {
 } from "../sections/catechesi.js";
 
 import {
-  loadGmgSchema,
-  loadGmgParrocchie,
-  loadGmgRows,
-  loadGmgComunitaOptions,
-  newGmgRow,
-  saveGmgRow,
-  deleteGmgRow,
-  exportGmgSeulCsv,
-  closeGmgDetail,
-} from "../sections/gmg.js";
-
-import {
   loadSelezioneParrocchie,
   loadSelezioneComunita,
   clearSelezioneOutput,
@@ -157,17 +145,7 @@ const refreshActive = async () => {
       await loadSelezioneComunita();
       clearSelezioneOutput();
     }
-    if (state.activeSection === "gmg-seul") {
-      await loadDiocesi();
-      await loadParrocchieAll();
-      await loadGmgComunitaOptions();
-      if (!state.gmgColumns.length) await loadGmgSchema();
-      populateSelect(els.gmgDiocesiSelect, state.diocesi, "Tutte le diocesi");
-      await loadGmgParrocchie();
-      await loadGmgRows();
-      closeGmgDetail();
-    }
-
+    
     setStatus("Pronto.");
   } catch (error) {
     setStatus(error.message);
@@ -354,26 +332,6 @@ if (els.catechesiModal) {
     if (event.target?.dataset?.close) closeCatechesiModal();
   });
 }
-
-// GMG SEUL
-if (els.gmgDiocesiSelect) {
-  els.gmgDiocesiSelect.addEventListener("change", async () => {
-    await loadGmgParrocchie();
-    await loadGmgRows();
-    closeGmgDetail();
-  });
-}
-if (els.gmgParrocchiaSelect) {
-  els.gmgParrocchiaSelect.addEventListener("change", async () => {
-    await loadGmgRows();
-    closeGmgDetail();
-  });
-}
-if (els.gmgInsertBtn) els.gmgInsertBtn.addEventListener("click", newGmgRow);
-if (els.gmgExportCsvBtn) els.gmgExportCsvBtn.addEventListener("click", exportGmgSeulCsv);
-if (els.gmgSaveBtn) els.gmgSaveBtn.addEventListener("click", saveGmgRow);
-if (els.gmgDeleteBtn) els.gmgDeleteBtn.addEventListener("click", deleteGmgRow);
-if (els.gmgCloseBtn) els.gmgCloseBtn.addEventListener("click", closeGmgDetail);
 
 // Selezione Daniele
 if (els.selezioneDiocesiSelect) {

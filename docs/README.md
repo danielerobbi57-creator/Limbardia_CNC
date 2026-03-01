@@ -30,6 +30,6 @@ npm start
 ## Prossimi sviluppi consigliati
 
 1. Sicurezza: spostare credenziali in `.env` + rate limiting login
-2. Refactoring: modularizzare `server.js` e `app.js`
+2. Refactoring backend: modularizzare `server.js` (fatto per il frontend ✅)
 3. UX: aggiungere ricerca testo libero sulle comunità
 4. Feature: dashboard statistiche per diocesi

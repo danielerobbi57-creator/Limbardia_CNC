@@ -16,10 +16,24 @@ CnC_Lombardia/
 │   ├── server.js              # Server Express + tutta la logica API
 │   ├── package.json
 │   └── public/                # Frontend statico servito da Express
-│       ├── index.html         # SPA monolitica (tutta la UI)
-│       ├── app.js             # Logica frontend (~3000 righe)
+│       ├── index.html         # SPA shell (nav, sezioni, modali)
 │       ├── auth.js            # Gestione autenticazione frontend (~490 righe)
-│       └── styles.css         # Stili (~595 righe)
+│       ├── styles.css         # Stili (~595 righe)
+│       ├── js/                # Moduli core ES Modules
+│       │   ├── main.js        # Entry point – event listener, navigazione
+│       │   ├── state.js       # Stato globale e riferimenti DOM
+│       │   ├── api.js         # Wrapper fetch centralizzato
+│       │   ├── utils.js       # Funzioni di utilità pure
+│       │   └── permissions.js # Controllo permessi e UI read-only
+│       └── sections/          # Moduli per sezione applicativa
+│           ├── comunita.js    # CRUD comunità + altri fratelli
+│           ├── diocesi.js     # CRUD diocesi
+│           ├── parrocchie.js  # CRUD parrocchie
+│           ├── tappe.js       # CRUD tappe
+│           ├── passaggi.js    # CRUD passaggi
+│           ├── catechesi.js   # CRUD catechesi + filtri/sort
+│           ├── selezione.js   # Selezione Daniele + export CSV
+│           └── dangerModal.js # Modale di conferma eliminazione
 ├── scripts/                   # Utilità Python
 │   ├── generate-docx.py
 │   ├── generate-schema.mjs
@@ -127,15 +141,48 @@ requireWriteAccess   → requireSectionAccess + !readOnly
 
 ### Struttura
 - **Single Page Application** (nessun framework, Vanilla JS)
-- Tutti i dati sono in un oggetto `state` globale
-- Tutti gli elementi DOM sono referenziati in un oggetto `els` globale
+- Frontend modularizzato in **ES Modules nativi** (nessun bundler)
+- Tutti i dati sono in un oggetto `state` globale (`js/state.js`)
+- Tutti gli elementi DOM sono referenziati in un oggetto `els` globale (`js/state.js`)
 
-### File principali
+### Caricamento script in `index.html`
+```html
+<!-- auth.js caricato come script classico (accede al DOM di login prima del modulo) -->
+<script src="auth.js"></script>
+<!-- entry point ES Module -->
+<script type="module" src="js/main.js"></script>
+```
+`auth.js` comunica con `main.js` tramite il bridge `window.*`:
+- `window.initApp()` — avvia l'app dopo il login
+- `window.applyPassaggiReadOnly()` / `window.applyCatechesiReadOnly()` — blocca UI in sola lettura
+
+### Moduli core (`js/`)
+
+| File              | Responsabilità                                                  |
+|-------------------|-----------------------------------------------------------------|
+| `js/main.js`      | Entry point: event listener, navigazione, `initApp()`           |
+| `js/state.js`     | `state` globale + `els` (tutti i riferimenti DOM)               |
+| `js/api.js`       | `apiFetch()`: wrapper fetch con gestione 401/403 centralizzata  |
+| `js/utils.js`     | Funzioni pure: date, filtri, select, comparazioni               |
+| `js/permissions.js`| Controllo accessi, UI read-only passaggi/catechesi              |
+
+### Moduli sezione (`sections/`)
+
+| File                     | Responsabilità                                     |
+|--------------------------|----------------------------------------------------|
+| `sections/comunita.js`   | CRUD comunità + altri fratelli                     |
+| `sections/diocesi.js`    | CRUD diocesi + popola tutti i `<select>` diocesi   |
+| `sections/parrocchie.js` | CRUD parrocchie                                    |
+| `sections/tappe.js`      | CRUD tappe                                         |
+| `sections/passaggi.js`   | CRUD passaggi + eliminazione bulk                  |
+| `sections/catechesi.js`  | CRUD catechesi + filtri, sort, eliminazione bulk   |
+| `sections/selezione.js`  | Selezione Daniele: filtri, output, export CSV      |
+| `sections/dangerModal.js`| Modale di conferma per operazioni distruttive      |
+
+### File di autenticazione
 
 | File        | Righe | Responsabilità                                          |
 |-------------|-------|---------------------------------------------------------|
-| `index.html`| ~691  | Struttura HTML: nav, sezioni, modali, form              |
-| `app.js`    | ~3027 | Logica app: fetch dati, render liste, gestione modali  |
 | `auth.js`   | ~492  | Login/logout, gestione sessione, permessi UI            |
 | `styles.css`| ~595  | Design system (variabili CSS, layout, componenti)       |
 
@@ -174,7 +221,7 @@ Font: **Newsreader** (headings) + **Space Grotesk** (corpo).
 3. **Nessun rate limit** sul login – vulnerabilità a brute-force
 
 ### Architetturali
-4. **`app.js` monolitico** (~3000 righe) – nessuna modularizzazione
+4. ~~**`app.js` monolitico** (~3000 righe)~~ **✅ Risolto** – frontend modularizzato in ES Modules
 5. **`GESTIONE_SCOPE_MAP` duplicato** – presente sia in `server.js` che in `auth.js`
 6. **Nessuna validazione input SQL-safe robusta** – usa escape manuale, no prepared statements (Access non li supporta tramite ADODB)
 7. **Connessione Access a 32-bit** – richiede runtime OLEDB 32-bit installato su Windows

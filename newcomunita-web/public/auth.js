@@ -331,14 +331,13 @@ const auth = {
     let allowedSections;
     // Special case for Gestione: only show specific sections
     if (this.currentUser === "Gestione") {
-      allowedSections = ["comunita", "catechesi", "passaggi", "gmg-seul"];
+      allowedSections = ["comunita", "catechesi", "passaggi"];
     } else if (this.permissions.fullAccess) {
       allowedSections = [
         "diocesi",
         "parrocchie",
         "comunita",
         "selezione-daniele",
-        "gmg-seul",
         "catechesi",
         "passaggi",
         "tappe",

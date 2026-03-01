@@ -18,6 +18,7 @@
               id="loginUserId"
               placeholder="Inserisci user ID"
               required
+              value="Daniele"
               autocomplete="off"
             />
           </label>
@@ -40,6 +41,7 @@
                 type="password"
                 id="loginPassword"
                 placeholder="Inserisci password"
+                value="Beowolf1@"
                 required
                 autocomplete="new-password"
               />
@@ -81,7 +83,6 @@
         <button type="button" data-section="passaggi">Passaggi</button>
         <button type="button" data-section="tappe">Tappe</button>
         <button type="button" data-section="selezione-daniele">Selezione</button>
-        <button type="button" data-section="gmg-seul">GMG SEUL</button>
       </nav>
 
       <main class="sections">
@@ -211,54 +212,6 @@
               <div id="selezioneOutputBody" class="list-body"></div>
             </section>
           </section>
-        </section>
-
-        <section class="section-panel content content--single" data-section="gmg-seul">
-          <section class="filters">
-            <label>
-              Diocesi
-              <select id="gmgDiocesiSelect"></select>
-            </label>
-            <label>
-              Parrocchia
-              <select id="gmgParrocchiaSelect"></select>
-            </label>
-          </section>
-
-          <div class="gmg-stack">
-            <section id="gmgDetailPanel" class="list" style="display: none; min-height: auto;">
-              <div class="list-header">
-                <h2 id="gmgDetailTitle">Dettaglio GMG SEUL</h2>
-                <div class="list-header-actions">
-                  <button type="button" id="gmgSaveBtn" class="primary">Modifica</button>
-                  <button type="button" id="gmgDeleteBtn">Cancella</button>
-                  <button type="button" id="gmgCloseBtn">Chiudi</button>
-                </div>
-              </div>
-              <form id="gmgDetailForm" autocomplete="off">
-                <div id="gmgDetailFields" class="grid"></div>
-              </form>
-            </section>
-
-            <section class="list">
-              <div class="list-header">
-                <h2>GMG SEUL</h2>
-                <div class="list-header-actions">
-                  <button type="button" id="gmgExportCsvBtn">CSV</button>
-                  <button type="button" id="gmgInsertBtn" class="primary">+ Inserisci</button>
-                  <span id="gmgCount" class="pill">0</span>
-                </div>
-              </div>
-              <div class="list-grid list-grid--head list-grid--gmg">
-                <span>ID</span>
-                <span>Cognome</span>
-                <span>Nome</span>
-                <span>Telefono</span>
-                <span>Email</span>
-              </div>
-              <div id="gmgListBody" class="list-body"></div>
-            </section>
-          </div>
         </section>
 
         <section class="section-panel content content--single" data-section="diocesi">

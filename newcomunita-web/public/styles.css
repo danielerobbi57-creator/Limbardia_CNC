@@ -294,12 +294,6 @@ input[readonly] {
   min-width: 980px;
 }
 
-.list-grid--gmg {
-  grid-template-columns: 90px minmax(180px, 1fr) minmax(180px, 1fr) minmax(140px, 0.9fr)
-    minmax(220px, 1.2fr);
-  min-width: 920px;
-}
-
 .list-grid--head {
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -447,13 +441,6 @@ input[readonly] {
   gap: 10px;
 }
 
-#gmgDetailFields label.gmg-checkbox {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-}
-
 .selezione-panel {
   display: grid;
   gap: 18px;
@@ -465,28 +452,6 @@ input[readonly] {
 
 .selezione-output {
   min-height: auto;
-}
-
-.gmg-stack {
-  position: relative;
-}
-
-.gmg-stack.gmg-stack--detail-open::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  background: rgba(20, 16, 12, 0.3);
-  z-index: 10;
-}
-
-#gmgDetailPanel {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  min-height: auto;
-  max-height: 100%;
-  overflow: auto;
 }
 
 .selezione-active-filters {
