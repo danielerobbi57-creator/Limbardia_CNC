@@ -1,0 +1,259 @@
+import { state, els } from "../js/state.js";
+import {
+  setStatus,
+  isPlaceholderValue,
+  getSelectLabel,
+  getSelezioneComunitaLabel,
+  populateSelect,
+} from "../js/utils.js";
+import { apiFetch } from "../js/api.js";
+import { selectComunita } from "./comunita.js";
+
+export const clearSelezioneOutput = () => {
+  state.selezioneRows = [];
+  state.selectedSelezioneOutputId = null;
+  renderSelezioneActiveFilters();
+  if (els.selezioneOutputBody) {
+    els.selezioneOutputBody.innerHTML = '<div class="empty">Nessun output generato.</div>';
+  }
+  if (els.selezioneOutputCount) els.selezioneOutputCount.textContent = "0";
+  if (els.selezioneJsonOutput) els.selezioneJsonOutput.value = "";
+};
+
+const getSelezioneActiveFiltersText = () => {
+  const active = [];
+  const diocesiLabel = getSelectLabel(els.selezioneDiocesiSelect);
+  const parrocchiaLabel = getSelectLabel(els.selezioneParrocchiaSelect);
+
+  if (els.selezioneDiocesiSelect && els.selezioneDiocesiSelect.value) {
+    active.push(`Diocesi: ${diocesiLabel}`);
+  }
+  if (els.selezioneParrocchiaSelect && els.selezioneParrocchiaSelect.value) {
+    active.push(`Parrocchia: ${parrocchiaLabel}`);
+  }
+
+  [
+    [els.selezioneCollaboratoreZona, "Collaboratore zona"],
+    [els.selezioneOstiario, "Ostiario"],
+    [els.selezionePrimaComunita, "Prima comunità"],
+    [els.selezioneItineranti, "Itineranti"],
+    [els.selezioneScrutatio, "Scrutatio"],
+    [els.selezionePellegrinaggi, "Pellegrinaggi"],
+    [els.selezionePostcresima, "Postcresima"],
+    [els.selezioneDeveFareAnnuncio, "Deve fare annuncio"],
+    [els.selezioneInizioCorsoCatechisti, "Inizio corso catechisti"],
+    [els.selezioneInizioCorsoResponsabili, "Inizio corso responsabili"],
+  ].forEach(([checkbox, label]) => {
+    if (checkbox && checkbox.checked) active.push(label);
+  });
+
+  return active.length
+    ? `Filtri attivi (logica OR): ${active.join(" · ")}`
+    : "Filtri attivi (logica OR): nessuno";
+};
+
+export const renderSelezioneActiveFilters = () => {
+  if (!els.selezioneActiveFilters) return;
+  els.selezioneActiveFilters.textContent = getSelezioneActiveFiltersText();
+};
+
+const hasSelezioneCheckboxSelection = () =>
+  [
+    els.selezioneCollaboratoreZona,
+    els.selezioneOstiario,
+    els.selezionePrimaComunita,
+    els.selezioneItineranti,
+    els.selezioneScrutatio,
+    els.selezionePellegrinaggi,
+    els.selezionePostcresima,
+    els.selezioneDeveFareAnnuncio,
+    els.selezioneInizioCorsoCatechisti,
+    els.selezioneInizioCorsoResponsabili,
+  ].some((checkbox) => Boolean(checkbox?.checked));
+
+export const applySelezioneMaskFilters = (rows = []) => {
+  const predicates = [];
+  const diocesiId = els.selezioneDiocesiSelect ? els.selezioneDiocesiSelect.value : "";
+  const parrocchiaId = els.selezioneParrocchiaSelect ? els.selezioneParrocchiaSelect.value : "";
+
+  if (diocesiId) predicates.push((row) => String(row.diocesiId) === String(diocesiId));
+  if (parrocchiaId) predicates.push((row) => String(row.parrocchiaId) === String(parrocchiaId));
+
+  const checkboxFilters = [
+    { active: Boolean(els.selezioneCollaboratoreZona?.checked), field: "collaboratoreZona" },
+    { active: Boolean(els.selezioneOstiario?.checked), field: "ostiario" },
+    { active: Boolean(els.selezionePrimaComunita?.checked), field: "primaComunita" },
+    { active: Boolean(els.selezioneItineranti?.checked), field: "seguitaitineranti" },
+    { active: Boolean(els.selezioneScrutatio?.checked), field: "scrutatio" },
+    { active: Boolean(els.selezionePellegrinaggi?.checked), field: "pellegrinaggi" },
+    { active: Boolean(els.selezionePostcresima?.checked), field: "postCresima" },
+    { active: Boolean(els.selezioneDeveFareAnnuncio?.checked), field: "deveFareAnnuncio" },
+    { active: Boolean(els.selezioneInizioCorsoCatechisti?.checked), field: "inizioCorsoItineranti" },
+    { active: Boolean(els.selezioneInizioCorsoResponsabili?.checked), field: "inizioCorsoResponsabili" },
+  ];
+
+  checkboxFilters.forEach((filter) => {
+    if (filter.active) predicates.push((row) => Boolean(row[filter.field]));
+  });
+
+  if (!predicates.length) return rows;
+  return rows.filter((row) => predicates.every((predicate) => predicate(row)));
+};
+
+export const mapSelezioneOutputRows = (rows = []) =>
+  rows.map((row) => ({
+    diocesi: row.diocesiDescrizione || getSelectLabel(els.selezioneDiocesiSelect),
+    parrocchia: row.parrocchiaDescrizione || getSelectLabel(els.selezioneParrocchiaSelect),
+    comunita: getSelezioneComunitaLabel(row),
+    responsabile: row.responsabile || "",
+    telefono: row.telefono || "",
+    email: row.email || "",
+    sourceRow: row,
+  }));
+
+export const renderSelezioneOutput = (rows = state.selezioneRows) => {
+  if (!els.selezioneOutputBody || !els.selezioneOutputCount) return;
+  els.selezioneOutputBody.innerHTML = "";
+  els.selezioneOutputCount.textContent = String(rows.length);
+
+  if (!rows.length) {
+    els.selezioneOutputBody.innerHTML = '<div class="empty">Nessun output generato.</div>';
+    if (els.selezioneJsonOutput) els.selezioneJsonOutput.value = "";
+    return;
+  }
+
+  rows.forEach((row) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "list-item";
+    if (String(state.selectedSelezioneOutputId) === String(row.sourceRow?.id)) {
+      item.classList.add("active");
+    }
+    item.innerHTML = `
+      <div class="list-grid list-grid--selezione-output">
+        <span>${row.diocesi || "-"}</span>
+        <span>${row.parrocchia || "-"}</span>
+        <span>${row.comunita || "-"}</span>
+        <span>${row.responsabile || "-"}</span>
+        <span>${row.telefono || "-"}</span>
+        <span>${row.email || "-"}</span>
+      </div>
+    `;
+    item.addEventListener("click", () => {
+      if (!row.sourceRow || !row.sourceRow.id) {
+        setStatus("Record non modificabile.");
+        return;
+      }
+      state.selectedSelezioneOutputId = row.sourceRow.id;
+      renderSelezioneOutput(rows);
+      selectComunita(row.sourceRow.id);
+    });
+    els.selezioneOutputBody.appendChild(item);
+  });
+
+  if (els.selezioneJsonOutput) {
+    const payload = rows.length === 1 ? rows[0] : rows;
+    els.selezioneJsonOutput.value = JSON.stringify(payload, null, 2);
+  }
+};
+
+export const loadSelezioneParrocchie = async () => {
+  if (!els.selezioneDiocesiSelect || !els.selezioneParrocchiaSelect) return;
+  const diocesiId = els.selezioneDiocesiSelect.value;
+  const url = diocesiId
+    ? `/api/parrocchie?diocesiId=${encodeURIComponent(diocesiId)}`
+    : "/api/parrocchie";
+  const res = await apiFetch(url);
+  if (!res.ok) throw new Error("Errore caricando parrocchie");
+  const rows = await res.json();
+  populateSelect(els.selezioneParrocchiaSelect, rows, "Tutte le parrocchie");
+};
+
+export const loadSelezioneComunita = async () => {
+  const res = await apiFetch("/api/comunita");
+  if (!res.ok) throw new Error("Errore caricando comunita");
+  const rows = await res.json();
+  state.selezioneFilteredRows = rows.filter(
+    (row) => !isPlaceholderValue(row.diocesiDescrizione)
+  );
+};
+
+const buildSelezioneOutputRows = async () => {
+  renderSelezioneActiveFilters();
+  await loadSelezioneComunita();
+  const filteredRows = applySelezioneMaskFilters(state.selezioneFilteredRows);
+  if (!filteredRows.length) {
+    throw new Error("Nessun record disponibile con i filtri selezionati.");
+  }
+  return mapSelezioneOutputRows(filteredRows);
+};
+
+export const generateSelezioneOutput = async () => {
+  if (!hasSelezioneCheckboxSelection()) {
+    setStatus("Seleziona almeno una checkbox.");
+    return;
+  }
+  try {
+    const rows = await buildSelezioneOutputRows();
+    state.selectedSelezioneOutputId = null;
+    state.selezioneRows = rows;
+    renderSelezioneOutput();
+    setStatus("Output selezione generato.");
+  } catch (error) {
+    setStatus(error.message || "Errore durante la generazione dell'output.");
+  }
+};
+
+export const exportSelezioneCsv = async () => {
+  try {
+    const rows = await buildSelezioneOutputRows();
+    state.selectedSelezioneOutputId = null;
+    state.selezioneRows = rows;
+    renderSelezioneOutput();
+
+    const csvRows = rows.map((row) => ({
+      diocesi: row.diocesi || "",
+      parrocchia: row.parrocchia || "",
+      comunita: row.comunita || "",
+      responsabile: row.responsabile || "",
+      email: row.email || "",
+      telefono: row.telefono || "",
+    }));
+
+    const res = await apiFetch("/api/selezione/export-csv", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rows: csvRows }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(payload.error || "Errore durante l'export CSV.");
+    await resetSelezioneForm();
+    setStatus(`File CSV generato: ${payload.filePath || "selezione_output.csv"}`);
+  } catch (error) {
+    setStatus(error.message || "Errore durante l'export CSV.");
+  }
+};
+
+export const resetSelezioneForm = async () => {
+  if (els.selezioneDiocesiSelect) els.selezioneDiocesiSelect.value = "";
+  if (els.selezioneParrocchiaSelect) els.selezioneParrocchiaSelect.value = "";
+  [
+    els.selezioneCollaboratoreZona,
+    els.selezioneOstiario,
+    els.selezionePrimaComunita,
+    els.selezioneItineranti,
+    els.selezioneScrutatio,
+    els.selezionePellegrinaggi,
+    els.selezionePostcresima,
+    els.selezioneDeveFareAnnuncio,
+    els.selezioneInizioCorsoCatechisti,
+    els.selezioneInizioCorsoResponsabili,
+  ].forEach((checkbox) => {
+    if (checkbox) checkbox.checked = false;
+  });
+  await loadSelezioneParrocchie();
+  await loadSelezioneComunita();
+  clearSelezioneOutput();
+  renderSelezioneActiveFilters();
+  setStatus("Maschera selezione ripristinata.");
+};
