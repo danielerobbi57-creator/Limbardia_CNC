@@ -1,0 +1,13 @@
+{
+  "name": "newcomunita-web",
+  "version": "1.0.0",
+  "description": "Web app for NewComunita Access DB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "node-adodb": "^5.0.3"
+  }
+}

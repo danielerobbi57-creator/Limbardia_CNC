@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cammino Neocatecumenale Lombardia</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="loginPage" class="login-page is-visible">
+      <div class="login-card">
+        <h1 class="cnc-title">Cammino Neocatecumenale Lombardia</h1>
+        <form id="loginForm" autocomplete="off">
+          <label>
+            User ID
+            <input
+              type="text"
+              id="loginUserId"
+              placeholder="Inserisci user ID"
+              required
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            Diocesi
+            <select id="loginDiocesi" disabled>
+              <option value="">Seleziona diocesi</option>
+            </select>
+          </label>
+          <label>
+            Parrocchia
+            <select id="loginParrocchia" disabled>
+              <option value="">Seleziona parrocchia</option>
+            </select>
+          </label>
+          <label>
+            Password
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Inserisci password"
+                required
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                id="toggleLoginPassword"
+                class="password-toggle"
+                aria-pressed="false"
+              >
+                Mostra
+              </button>
+            </div>
+          </label>
+          <button type="submit" class="primary">Accedi</button>
+        </form>
+        <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="page" id="mainApp" style="display: none;">
+      <header class="top">
+        <div>
+          <div class="title-row">
+            <h1 class="cnc-title">Cammino Neocatecumenale Lombardia</h1>
+            <span id="currentUserBadge" class="user-badge" aria-live="polite"></span>
+          </div>
+          <p class="subtitle">Filtro per diocesi e parrocchia, poi seleziona la comunita da modificare.</p>
+        </div>
+        <div class="actions">
+          <button id="logoutBtn" type="button">Esci</button>
+        </div>
+      </header>
+
+      <nav class="menu">
+        <button type="button" data-section="diocesi">Diocesi</button>
+        <button type="button" data-section="parrocchie">Parrocchie</button>
+        <button type="button" data-section="comunita" class="active">Comunita</button>
+        <button type="button" data-section="catechesi">Catechesi</button>
+        <button type="button" data-section="passaggi">Passaggi</button>
+        <button type="button" data-section="tappe">Tappe</button>
+        <button type="button" data-section="selezione-daniele">Selezione</button>
+        <button type="button" data-section="gmg-seul">GMG SEUL</button>
+      </nav>
+
+      <main class="sections">
+        <section class="section-panel content content--single active" data-section="comunita">
+          <div class="view-switch" role="tablist" aria-label="Vista comunita">
+            <button type="button" class="active" data-section="comunita">Comunita</button>
+            <button type="button" data-section="altri-fratelli">Altri fratelli</button>
+          </div>
+          <section class="filters">
+            <label>
+              Diocesi
+              <select id="diocesiSelect"></select>
+            </label>
+            <label>
+              Parrocchia
+              <select id="parrocchiaSelect"></select>
+            </label>
+          </section>
+
+          <section class="list">
+            <div class="list-header">
+              <h2>Comunita</h2>
+              <div class="list-header-actions">
+                <button type="button" id="comunitaInsertBtn" class="primary">+ Inserisci</button>
+                <span id="listCount" class="pill">0</span>
+              </div>
+            </div>
+            <div class="list-grid list-grid--head">
+              <span>Com.</span>
+              <span>Responsabile</span>
+              <span>Telefono</span>
+              <span>Nata</span>
+              <span>Email</span>
+              <span>N.Frat</span>
+            </div>
+            <div id="listBody" class="list-body"></div>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="altri-fratelli">
+          <div class="view-switch" role="tablist" aria-label="Vista comunita">
+            <button type="button" data-section="comunita">Comunita</button>
+            <button type="button" class="active" data-section="altri-fratelli">
+              Altri fratelli
+            </button>
+          </div>
+          <section class="filters">
+            <label>
+              Diocesi
+              <select id="altriDiocesiSelect"></select>
+            </label>
+            <label>
+              Parrocchia
+              <select id="altriParrocchiaSelect"></select>
+            </label>
+          </section>
+
+          <section class="list">
+            <div class="list-header">
+              <h2>Altri fratelli</h2>
+              <div class="list-header-actions">
+                <button type="button" id="altriInsertBtn" class="primary">+ Inserisci</button>
+                <span id="altriListCount" class="pill">0</span>
+              </div>
+            </div>
+            <div class="list-grid list-grid--head">
+              <span>Com.</span>
+              <span>Responsabile</span>
+              <span>Telefono</span>
+              <span>Nata</span>
+              <span>Email</span>
+              <span>N.Frat</span>
+            </div>
+            <div id="altriListBody" class="list-body"></div>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="selezione-daniele">
+          <section class="list selezione-panel">
+            <div class="list-header">
+              <h2>Maschera di selezione</h2>
+              <div class="list-header-actions">
+                <button type="button" id="selezioneResetBtn">Reset</button>
+                <button type="button" id="selezioneGenerateBtn" class="primary">Conferma</button>
+                <button type="button" id="selezioneExportCsvBtn">CSV</button>
+              </div>
+            </div>
+
+            <div class="grid selezione-grid">
+              <label>
+                Diocesi
+                <select id="selezioneDiocesiSelect"></select>
+              </label>
+              <label>
+                Parrocchia
+                <select id="selezioneParrocchiaSelect"></select>
+              </label>
+            </div>
+
+            <div class="checks">
+              <label><input type="checkbox" id="selezioneCollaboratoreZona" /> Collaboratore di zona</label>
+              <label><input type="checkbox" id="selezioneOstiario" /> Ostiario</label>
+              <label><input type="checkbox" id="selezionePrimaComunita" /> Prima Comunita</label>
+              <label><input type="checkbox" id="selezioneItineranti" /> Itineranti</label>
+              <label><input type="checkbox" id="selezioneScrutatio" /> Scrutatio</label>
+              <label><input type="checkbox" id="selezionePellegrinaggi" /> Pellegrinaggi</label>
+              <label><input type="checkbox" id="selezionePostcresima" /> Postcresima</label>
+              <label><input type="checkbox" id="selezioneDeveFareAnnuncio" /> Deve fare annuncio</label>
+              <label><input type="checkbox" id="selezioneInizioCorsoCatechisti" /> Inizio corso catechisti</label>
+              <label><input type="checkbox" id="selezioneInizioCorsoResponsabili" /> Inizio corso responsabili</label>
+            </div>
+
+            <section class="list selezione-output">
+              <div class="list-header">
+                <h2 class="selezione-output-title">Dati estratti</h2>
+                <span id="selezioneOutputCount" class="pill">0</span>
+              </div>
+              <p id="selezioneActiveFilters" class="selezione-active-filters">Filtri attivi (logica OR): nessuno</p>
+              <div class="list-grid list-grid--head list-grid--selezione-output">
+                <span>Diocesi</span>
+                <span>Parrocchia</span>
+                <span>Comunita</span>
+                <span>Responsabile</span>
+                <span>Telefono</span>
+                <span>Email</span>
+              </div>
+              <div id="selezioneOutputBody" class="list-body"></div>
+            </section>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="gmg-seul">
+          <section class="filters">
+            <label>
+              Diocesi
+              <select id="gmgDiocesiSelect"></select>
+            </label>
+            <label>
+              Parrocchia
+              <select id="gmgParrocchiaSelect"></select>
+            </label>
+          </section>
+
+          <div class="gmg-stack">
+            <section id="gmgDetailPanel" class="list" style="display: none; min-height: auto;">
+              <div class="list-header">
+                <h2 id="gmgDetailTitle">Dettaglio GMG SEUL</h2>
+                <div class="list-header-actions">
+                  <button type="button" id="gmgSaveBtn" class="primary">Modifica</button>
+                  <button type="button" id="gmgDeleteBtn">Cancella</button>
+                  <button type="button" id="gmgCloseBtn">Chiudi</button>
+                </div>
+              </div>
+              <form id="gmgDetailForm" autocomplete="off">
+                <div id="gmgDetailFields" class="grid"></div>
+              </form>
+            </section>
+
+            <section class="list">
+              <div class="list-header">
+                <h2>GMG SEUL</h2>
+                <div class="list-header-actions">
+                  <button type="button" id="gmgExportCsvBtn">CSV</button>
+                  <button type="button" id="gmgInsertBtn" class="primary">+ Inserisci</button>
+                  <span id="gmgCount" class="pill">0</span>
+                </div>
+              </div>
+              <div class="list-grid list-grid--head list-grid--gmg">
+                <span>ID</span>
+                <span>Cognome</span>
+                <span>Nome</span>
+                <span>Telefono</span>
+                <span>Email</span>
+              </div>
+              <div id="gmgListBody" class="list-body"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section-panel content content--single" data-section="diocesi">
+          <section class="list">
+            <div class="list-header">
+              <h2>Diocesi</h2>
+              <span id="diocesiCount" class="pill">0</span>
+            </div>
+            <div class="list-grid list-grid--head list-grid--diocesi">
+              <span>Diocesi</span>
+              <span>Vescovo</span>
+              <span>Telefono</span>
+              <span>Email</span>
+            </div>
+            <div id="diocesiListBody" class="list-body"></div>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="parrocchie">
+          <section class="filters">
+            <label>
+              Diocesi
+              <select id="parrocchieDiocesiFilter"></select>
+            </label>
+          </section>
+          <section class="list">
+            <div class="list-header">
+              <h2>Parrocchie</h2>
+              <span id="parrocchieCount" class="pill">0</span>
+            </div>
+            <div class="list-grid list-grid--head list-grid--parrocchie">
+              <span>Parrocchia</span>
+              <span>Parroco</span>
+              <span>Telefono</span>
+              <span>Email</span>
+            </div>
+            <div id="parrocchieListBody" class="list-body"></div>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="tappe">
+          <section class="list">
+            <div class="list-header">
+              <h2>Tappe</h2>
+              <span id="tappeCount" class="pill">0</span>
+            </div>
+            <div class="list-grid list-grid--head list-grid--tappe">
+              <span>ID</span>
+              <span>Tappa</span>
+            </div>
+            <div id="tappeListBody" class="list-body"></div>
+          </section>
+
+        </section>
+
+        <section class="section-panel content content--single" data-section="passaggi">
+          <section class="list">
+            <div class="list-header">
+              <h2>Passaggi</h2>
+              <div class="list-header-actions">
+                <button type="button" id="passaggiInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="passaggiDeleteAllBtn">Cancella tutto</button>
+                <span id="passaggiCount" class="pill">0</span>
+              </div>
+            </div>
+            <div class="list-grid list-grid--head list-grid--passaggi">
+              <span>Tappa</span>
+              <span>Diocesi</span>
+              <span>Parrocchia</span>
+              <span>Comunita</span>
+              <span>Data</span>
+              <span>Equipe</span>
+              <span>Tel equipe</span>
+              <span>Email</span>
+              <span>Luogo</span>
+            </div>
+            <div id="passaggiListBody" class="list-body"></div>
+          </section>
+        </section>
+
+        <section class="section-panel content content--single" data-section="catechesi">
+          <section class="list">
+            <div class="list-header">
+              <h2>Catechesi</h2>
+              <div class="list-header-actions">
+                <button type="button" id="catechesiInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="catechesiDeleteAllBtn">Cancella tutto</button>
+                <span id="catechesiCount" class="pill">0</span>
+              </div>
+            </div>
+            <div class="list-grid list-grid--head list-grid--catechesi">
+              <span data-sort="diocesi">Diocesi</span>
+              <span data-sort="parrocchia">Parrocchia</span>
+              <span data-sort="dataAnnuncio">Data annuncio</span>
+              <span data-sort="dataInizio">Data inizio</span>
+              <span>Equipe</span>
+              <span>Tel equipe</span>
+              <span>Email</span>
+              <span>Luogo</span>
+              <span>Giorni</span>
+            </div>
+            <div id="catechesiListBody" class="list-body"></div>
+          </section>
+        </section>
+      </main>
+
+      <div id="comunitaModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="comunitaModalTitle">
+          <header class="modal-header">
+            <h2 id="comunitaModalTitle">Dettagli comunita</h2>
+            <div class="modal-actions">
+              <button type="button" id="comunitaModalSave" class="primary">Modifica</button>
+              <button type="button" id="comunitaModalDelete">Cancella</button>
+              <button type="button" id="comunitaModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="detailForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                Diocesi
+                <input type="text" id="diocesiDescrizione" readonly />
+              </label>
+              <label>
+                Parrocchia
+                <input type="text" id="parrocchiaDescrizione" readonly />
+              </label>
+              <label>
+                Comunita
+                <input type="text" id="comunita" />
+              </label>
+              <label>
+                Numero catechisti
+                <input type="number" id="numerocatechisti" />
+              </label>
+              <label>
+                N. Fratelli
+                <input type="number" id="NTC" />
+              </label>
+              <label>
+                Frequentanti
+                <input type="number" id="NRF" />
+              </label>
+              <label>
+                Nata
+                <input type="date" id="nata" />
+              </label>
+              <label>
+                Tappa
+                <select id="tappaDescrizione"></select>
+              </label>
+              <label>
+                Data ultimo passaggio
+                <input type="date" id="dataPassaggio" />
+              </label>
+              <label>
+                Responsabile
+                <input type="text" id="responsabile" />
+              </label>
+              <label>
+                Telefono
+                <input type="text" id="telefono" />
+              </label>
+              <label>
+                Email
+                <input type="email" id="email" />
+              </label>
+            </div>
+
+            <div class="checks">
+              <label><input type="checkbox" id="collaboratoreZona" /> Collaboratore zona</label>
+              <label><input type="checkbox" id="backup" /> Backup</label>
+              <label><input type="checkbox" id="ostiario" /> Ostiario</label>
+              <label><input type="checkbox" id="primaComunita" /> 1^Com.</label>
+              <label><input type="checkbox" id="altrecomunita" /> Altre Com.</label>
+              <label><input type="checkbox" id="nomail" /> No mail</label>
+              <label><input type="checkbox" id="carcere" /> Carcere</label>
+              <label><input type="checkbox" id="scrutatio" /> Scrutatio</label>
+              <label><input type="checkbox" id="pellegrinaggi" /> Pellegrinaggi</label>
+              <label><input type="checkbox" id="postCresima" /> Post Cresima</label>
+              <label><input type="checkbox" id="seguitaitineranti" /> Seguita itineranti</label>
+              <label><input type="checkbox" id="inizioCorsoItineranti" /> Inizio corso itineranti</label>
+              <label><input type="checkbox" id="inizioCorsoResponsabili" /> Inizio corso responsabili</label>
+              <label><input type="checkbox" id="deveFareAnnuncio" /> Deve fare annuncio</label>
+              <label><input type="checkbox" id="contaPerComunita" /> Conta per comunita</label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="passaggiModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="passaggiModalTitle">
+          <header class="modal-header">
+            <h2 id="passaggiModalTitle">Dettagli passaggio</h2>
+            <div class="modal-actions">
+              <button type="button" id="passaggiModalSave" class="primary">Modifica</button>
+              <button type="button" id="passaggiModalDelete">Cancella</button>
+              <button type="button" id="passaggiModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="passaggiForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                Tappa
+                <select id="passaggiTappaSelect"></select>
+              </label>
+              <label>
+                Diocesi
+                <select id="passaggiDiocesiSelect"></select>
+              </label>
+              <label>
+                Parrocchia
+                <select id="passaggiParrocchiaSelect"></select>
+              </label>
+              <label>
+                Comunita
+                <input type="text" id="passaggiComunita" />
+              </label>
+              <label>
+                Data convocazione
+                <input type="text" id="passaggiDataConv" />
+              </label>
+              <label>
+                Equipe
+                <input type="text" id="passaggiEquipe" />
+              </label>
+              <label>
+                Tel equipe
+                <input type="text" id="passaggiTelEquipe" />
+              </label>
+              <label>
+                Email
+                <input type="email" id="passaggiEmail" />
+              </label>
+              <label>
+                Luogo
+                <input type="text" id="passaggiLuogo" />
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="catechesiModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catechesiModalTitle">
+          <header class="modal-header">
+            <h2 id="catechesiModalTitle">Dettagli catechesi</h2>
+            <div class="modal-actions">
+              <button type="button" id="catechesiModalSave" class="primary">Modifica</button>
+              <button type="button" id="catechesiModalDelete">Cancella</button>
+              <button type="button" id="catechesiModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="catechesiForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                Diocesi
+                <select id="catechesiDiocesiSelect"></select>
+              </label>
+              <label>
+                Parrocchia
+                <select id="catechesiParrocchiaSelect"></select>
+              </label>
+              <label>
+                Data annuncio
+                <input type="date" id="catechesiDataAnnuncio" />
+              </label>
+              <label>
+                Data inizio
+                <input type="date" id="catechesiDataInizio" />
+              </label>
+              <label>
+                Equipe
+                <input type="text" id="catechesiEquipe" />
+              </label>
+              <label>
+                Tel equipe
+                <input type="text" id="catechesiTelEquipe" />
+              </label>
+              <label>
+                Email
+                <input type="email" id="catechesiEmail" />
+              </label>
+              <label>
+                Luogo
+                <input type="text" id="catechesiLuogo" />
+              </label>
+              <label>
+                Giorni
+                <input type="text" id="catechesiGiorni" />
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="diocesiModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="diocesiModalTitle">
+          <header class="modal-header">
+            <h2 id="diocesiModalTitle">Dettagli diocesi</h2>
+            <div class="modal-actions">
+              <button type="button" id="diocesiModalSave" class="primary">Modifica</button>
+              <button type="button" id="diocesiModalDelete">Cancella</button>
+              <button type="button" id="diocesiModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="diocesiForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                Diocesi
+                <input type="text" id="diocesiDescrizioneEdit" />
+              </label>
+              <label>
+                Vescovo
+                <input type="text" id="diocesiVescovoEdit" />
+              </label>
+              <label>
+                Telefono
+                <input type="text" id="diocesiTelefonoEdit" />
+              </label>
+              <label>
+                Email
+                <input type="email" id="diocesiEmailEdit" />
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="parrocchiaModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="parrocchiaModalTitle">
+          <header class="modal-header">
+            <h2 id="parrocchiaModalTitle">Dettagli parrocchia</h2>
+            <div class="modal-actions">
+              <button type="button" id="parrocchiaModalSave" class="primary">Modifica</button>
+              <button type="button" id="parrocchiaModalDelete">Cancella</button>
+              <button type="button" id="parrocchiaModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="parrocchiaForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                Diocesi
+                <select id="parrocchiaDiocesiSelect"></select>
+              </label>
+              <label>
+                Parrocchia
+                <input type="text" id="parrocchiaDescrizioneEdit" />
+              </label>
+              <label>
+                Parroco
+                <input type="text" id="parrocchiaParrocoEdit" />
+              </label>
+              <label>
+                Telefono
+                <input type="text" id="parrocchiaTelefonoEdit" />
+              </label>
+              <label>
+                Email
+                <input type="email" id="parrocchiaEmailEdit" />
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="tappaModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tappaModalTitle">
+          <header class="modal-header">
+            <h2 id="tappaModalTitle">Dettagli tappa</h2>
+            <div class="modal-actions">
+              <button type="button" id="tappaModalSave" class="primary">Modifica</button>
+              <button type="button" id="tappaModalDelete">Cancella</button>
+              <button type="button" id="tappaModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="tappeForm" autocomplete="off">
+            <div class="grid">
+              <label>
+                ID
+                <input type="text" id="tappaIdEdit" readonly />
+              </label>
+              <label>
+                Tappa
+                <input type="text" id="tappaDescrizioneEdit" />
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="dangerModal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop" data-close="true"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dangerModalTitle">
+          <header class="modal-header">
+            <h2 id="dangerModalTitle">Conferma cancellazione</h2>
+            <div class="modal-actions">
+              <button type="button" id="dangerModalClose">Chiudi</button>
+            </div>
+          </header>
+          <form id="dangerForm" autocomplete="off">
+            <p id="dangerModalText" class="modal-text">
+              Questa operazione elimina tutti i dati e non puo essere annullata.
+            </p>
+            <label>
+              Digita "Confermo eliminazione" per continuare
+              <input type="text" id="dangerConfirmInput" />
+            </label>
+            <div class="modal-actions modal-actions--end">
+              <button type="submit" id="dangerConfirmBtn" class="primary">Confermo eliminazione</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <span id="status">Pronto.</span>
+      </footer>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
