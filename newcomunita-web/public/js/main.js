@@ -20,6 +20,7 @@ import {
   deleteDiocesi,
   openDiocesiModal,
   closeDiocesiModal,
+  exportDiocesiCsv,
 } from "../sections/diocesi.js";
 
 import {
@@ -29,6 +30,7 @@ import {
   saveParrocchia,
   deleteParrocchia,
   closeParrocchiaModal,
+  exportParrocchieCsv,
 } from "../sections/parrocchie.js";
 
 import {
@@ -37,12 +39,14 @@ import {
   saveTappa,
   deleteTappa,
   closeTappaModal,
+  exportTappeCsv,
 } from "../sections/tappe.js";
 
 import {
   loadComunita,
   loadParrocchie,
   loadParrocchieAltri,
+  loadModalAltriParrocchie,
   clearComunitaDetails,
   newComunita,
   saveComunita,
@@ -85,67 +89,102 @@ import {
 
 import { dangerState, openDangerModal, closeDangerModal } from "../sections/dangerModal.js";
 
+// ─── Helper: blocca selects diocesi per Gestione ────────────────────────────
+const applyGestioneScope = () => {
+  const scope = window.appPermissions && window.appPermissions.scope;
+  if (!scope || !scope.diocesiId) return;
+  const diocesiIdStr = String(scope.diocesiId);
+  const selectsToLock = [
+    els.diocesiSelect,
+    els.altriDiocesiSelect,
+    els.passaggiDiocesiSelect,
+    els.catechesiDiocesiSelect,
+    els.catechesiDiocesiFilter,
+  ];
+  selectsToLock.forEach((sel) => {
+    if (!sel) return;
+    sel.value = diocesiIdStr;
+    sel.disabled = true;
+  });
+};
+
 // ─── Navigazione tra sezioni ─────────────────────────────────────────────────
 
 const refreshActive = async () => {
   try {
     setStatus("Aggiornamento in corso...");
 
-    if (state.activeSection === "comunita") {
-      await loadDiocesi();
-      await loadParrocchie();
-      await loadComunita("comunita");
-    }
-    if (state.activeSection === "altri-fratelli") {
-      await loadDiocesi();
-      await loadParrocchieAltri();
-      await loadComunita("altri-fratelli");
-    }
-    if (state.activeSection === "diocesi") {
-      await loadDiocesi();
-      renderDiocesiList();
-      clearDiocesiDetails();
-    }
-    if (state.activeSection === "parrocchie") {
-      await loadDiocesi();
-      await loadParrocchieList();
-      clearParrocchiaDetails();
-    }
-    if (state.activeSection === "tappe") {
-      await loadTappe();
-      clearTappeDetails();
-    }
-    if (state.activeSection === "passaggi") {
-      await loadDiocesi();
-      await loadParrocchieAll();
-      await loadParrocchieList();
-      await loadTappe();
-      populateSelect(els.passaggiTappaSelect, state.tappe, "Seleziona tappa");
-      populateSelect(els.passaggiDiocesiSelect, state.diocesi, "Seleziona diocesi");
-      updatePassaggiParrocchieOptions();
-      await loadPassaggi();
-    }
-    if (state.activeSection === "catechesi") {
-      await loadDiocesi();
-      await loadParrocchieAll();
-      await loadParrocchieList();
-      populateSelect(els.catechesiDiocesiSelect, state.diocesi, "Seleziona diocesi");
-      updateCatechesiParrocchieOptions();
-      if (els.catechesiDiocesiFilter) {
-        populateSelect(els.catechesiDiocesiFilter, state.diocesi, "Tutte le diocesi");
+    switch (state.activeSection) {
+      case "comunita": {
+        // Preserva la diocesi selezionata (o copia da altri-fratelli se disponibile)
+        const savedDiocesiId = els.diocesiSelect.value
+          || (els.altriDiocesiSelect ? els.altriDiocesiSelect.value : "");
+        await loadDiocesi();
+        if (savedDiocesiId) els.diocesiSelect.value = savedDiocesiId;
+        applyGestioneScope();
+        await loadParrocchie();
+        await loadComunita("comunita");
+        break;
       }
-      if (els.catechesiParrocchiaFilter) {
-        populateSelect(els.catechesiParrocchiaFilter, state.parrocchieList, "Tutte le parrocchie");
+      case "altri-fratelli": {
+        // Preserva la diocesi selezionata (o copia da comunita se disponibile)
+        const savedDiocesiId = (els.altriDiocesiSelect ? els.altriDiocesiSelect.value : "")
+          || els.diocesiSelect.value;
+        await loadDiocesi();
+        if (savedDiocesiId && els.altriDiocesiSelect) els.altriDiocesiSelect.value = savedDiocesiId;
+        applyGestioneScope();
+        await loadParrocchieAltri();
+        await loadComunita("altri-fratelli");
+        break;
       }
-      await loadCatechesi();
+      case "diocesi":
+        await loadDiocesi();
+        renderDiocesiList();
+        clearDiocesiDetails();
+        break;
+      case "parrocchie":
+        await loadDiocesi();
+        await loadParrocchieList();
+        clearParrocchiaDetails();
+        break;
+      case "tappe":
+        await loadTappe();
+        clearTappeDetails();
+        break;
+      case "passaggi":
+        await loadDiocesi();
+        await loadParrocchieAll();
+        await loadParrocchieList();
+        await loadTappe();
+        populateSelect(els.passaggiTappaSelect, state.tappe, "Seleziona tappa");
+        populateSelect(els.passaggiDiocesiSelect, state.diocesi, "Seleziona diocesi");
+        updatePassaggiParrocchieOptions();
+        await loadPassaggi();
+        break;
+      case "catechesi":
+        await loadDiocesi();
+        await loadParrocchieAll();
+        await loadParrocchieList();
+        populateSelect(els.catechesiDiocesiSelect, state.diocesi, "Seleziona diocesi");
+        updateCatechesiParrocchieOptions();
+        if (els.catechesiDiocesiFilter) {
+          populateSelect(els.catechesiDiocesiFilter, state.diocesi, "Tutte le diocesi");
+        }
+        if (els.catechesiParrocchiaFilter) {
+          populateSelect(els.catechesiParrocchiaFilter, state.parrocchieList, "Tutte le parrocchie");
+        }
+        await loadCatechesi();
+        break;
+      case "selezione-daniele":
+        await loadDiocesi();
+        await loadSelezioneParrocchie();
+        await loadSelezioneComunita();
+        clearSelezioneOutput();
+        break;
+      default:
+        break;
     }
-    if (state.activeSection === "selezione-daniele") {
-      await loadDiocesi();
-      await loadSelezioneParrocchie();
-      await loadSelezioneComunita();
-      clearSelezioneOutput();
-    }
-    
+
     setStatus("Pronto.");
   } catch (error) {
     setStatus(error.message);
@@ -175,16 +214,17 @@ const setActiveSection = async (section) => {
 };
 
 const saveCurrent = async () => {
-  if (state.activeSection === "comunita" || state.activeSection === "altri-fratelli") {
-    await saveComunita();
-    return;
+  switch (state.activeSection) {
+    case "comunita":
+    case "altri-fratelli": await saveComunita(); break;
+    case "diocesi": await saveDiocesi(); break;
+    case "parrocchie": await saveParrocchia(); break;
+    case "tappe": await saveTappa(); break;
+    case "passaggi": await savePassaggio(); break;
+    case "catechesi": await saveCatechesi(); break;
+    case "selezione-daniele": await generateSelezioneOutput(); break;
+    default: break;
   }
-  if (state.activeSection === "diocesi") { await saveDiocesi(); return; }
-  if (state.activeSection === "parrocchie") { await saveParrocchia(); return; }
-  if (state.activeSection === "tappe") { await saveTappa(); return; }
-  if (state.activeSection === "passaggi") { await savePassaggio(); return; }
-  if (state.activeSection === "catechesi") { await saveCatechesi(); return; }
-  if (state.activeSection === "selezione-daniele") { await generateSelezioneOutput(); }
 };
 
 // Callback post-salvataggio comunità nella sezione selezione-daniele
@@ -243,6 +283,14 @@ if (els.parrocchieDiocesiFilter) {
 // CRUD Comunità
 if (els.comunitaInsertBtn) els.comunitaInsertBtn.addEventListener("click", newComunita);
 if (els.altriInsertBtn) els.altriInsertBtn.addEventListener("click", newComunita);
+
+// Modal diocesi select per modalità Altri Fratelli
+const modalAltriDiocesiSelect = document.getElementById("modalAltriDiocesiSelect");
+if (modalAltriDiocesiSelect) {
+  modalAltriDiocesiSelect.addEventListener("change", () => {
+    loadModalAltriParrocchie(modalAltriDiocesiSelect.value, "");
+  });
+}
 
 // Modal Comunità
 els.comunitaModalClose.addEventListener("click", closeComunitaModal);
@@ -370,6 +418,14 @@ if (els.selezioneExportCsvBtn) {
 if (els.selezioneResetBtn) {
   els.selezioneResetBtn.addEventListener("click", resetSelezioneForm);
 }
+
+// Estrai Dati
+const diocesiExportBtn = document.getElementById("diocesiExportCsvBtn");
+if (diocesiExportBtn) diocesiExportBtn.addEventListener("click", exportDiocesiCsv);
+const parrocchieExportBtn = document.getElementById("parrocchieExportCsvBtn");
+if (parrocchieExportBtn) parrocchieExportBtn.addEventListener("click", exportParrocchieCsv);
+const tappeExportBtn = document.getElementById("tappeExportCsvBtn");
+if (tappeExportBtn) tappeExportBtn.addEventListener("click", exportTappeCsv);
 
 // Toolbar globale
 if (els.refreshBtn) els.refreshBtn.addEventListener("click", refreshActive);

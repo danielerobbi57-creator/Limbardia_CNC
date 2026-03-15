@@ -36,13 +36,15 @@ const getSelezioneActiveFiltersText = () => {
     [els.selezioneCollaboratoreZona, "Collaboratore zona"],
     [els.selezioneOstiario, "Ostiario"],
     [els.selezionePrimaComunita, "Prima comunità"],
-    [els.selezioneItineranti, "Itineranti"],
+    [els.selezioneItineranti, "Seguita Itineranti"],
+    [els.selezioneCatechesiInCarcere, "Catechesi in Carcere"],
     [els.selezioneScrutatio, "Scrutatio"],
     [els.selezionePellegrinaggi, "Pellegrinaggi"],
     [els.selezionePostcresima, "Postcresima"],
     [els.selezioneDeveFareAnnuncio, "Deve fare annuncio"],
     [els.selezioneInizioCorsoCatechisti, "Inizio corso catechisti"],
     [els.selezioneInizioCorsoResponsabili, "Inizio corso responsabili"],
+    [els.selezioneAltreComunita, "Altre Comunità"],
   ].forEach(([checkbox, label]) => {
     if (checkbox && checkbox.checked) active.push(label);
   });
@@ -69,35 +71,46 @@ const hasSelezioneCheckboxSelection = () =>
     els.selezioneDeveFareAnnuncio,
     els.selezioneInizioCorsoCatechisti,
     els.selezioneInizioCorsoResponsabili,
+    els.selezioneAltreComunita,
+    els.selezioneCatechesiInCarcere,
   ].some((checkbox) => Boolean(checkbox?.checked));
 
 export const applySelezioneMaskFilters = (rows = []) => {
-  const predicates = [];
   const diocesiId = els.selezioneDiocesiSelect ? els.selezioneDiocesiSelect.value : "";
   const parrocchiaId = els.selezioneParrocchiaSelect ? els.selezioneParrocchiaSelect.value : "";
 
-  if (diocesiId) predicates.push((row) => String(row.diocesiId) === String(diocesiId));
-  if (parrocchiaId) predicates.push((row) => String(row.parrocchiaId) === String(parrocchiaId));
+  // Filtri AND per diocesi e parrocchia
+  let filteredRows = rows;
+  if (diocesiId) {
+    filteredRows = filteredRows.filter((row) => String(row.diocesiId) === String(diocesiId));
+  }
+  if (parrocchiaId) {
+    filteredRows = filteredRows.filter((row) => String(row.parrocchiaId) === String(parrocchiaId));
+  }
 
+  // Filtri OR per checkbox
   const checkboxFilters = [
     { active: Boolean(els.selezioneCollaboratoreZona?.checked), field: "collaboratoreZona" },
     { active: Boolean(els.selezioneOstiario?.checked), field: "ostiario" },
     { active: Boolean(els.selezionePrimaComunita?.checked), field: "primaComunita" },
     { active: Boolean(els.selezioneItineranti?.checked), field: "seguitaitineranti" },
+    { active: Boolean(els.selezioneCatechesiInCarcere?.checked), field: "catechesiInCarcere" },
     { active: Boolean(els.selezioneScrutatio?.checked), field: "scrutatio" },
-    { active: Boolean(els.selezionePellegrinaggi?.checked), field: "pellegrinaggi" },
+    { active: Boolean(els.selezionePellegrinaggi?.checked), field: "pellegrinaggiRagazzi" },
     { active: Boolean(els.selezionePostcresima?.checked), field: "postCresima" },
     { active: Boolean(els.selezioneDeveFareAnnuncio?.checked), field: "deveFareAnnuncio" },
-    { active: Boolean(els.selezioneInizioCorsoCatechisti?.checked), field: "inizioCorsoItineranti" },
-    { active: Boolean(els.selezioneInizioCorsoResponsabili?.checked), field: "inizioCorsoResponsabili" },
+    { active: Boolean(els.selezioneInizioCorsoCatechisti?.checked), field: "corsoItineranti" },
+    { active: Boolean(els.selezioneInizioCorsoResponsabili?.checked), field: "corsoResponsabili" },
+    { active: Boolean(els.selezioneAltreComunita?.checked), field: "altrecomunita" },
   ];
 
-  checkboxFilters.forEach((filter) => {
-    if (filter.active) predicates.push((row) => Boolean(row[filter.field]));
-  });
-
-  if (!predicates.length) return rows;
-  return rows.filter((row) => predicates.every((predicate) => predicate(row)));
+  const activeCheckboxes = checkboxFilters.filter((filter) => filter.active);
+  if (activeCheckboxes.length > 0) {
+    filteredRows = filteredRows.filter((row) =>
+      activeCheckboxes.some((filter) => Boolean(row[filter.field]))
+    );
+  }
+  return filteredRows;
 };
 
 export const mapSelezioneOutputRows = (rows = []) =>
@@ -105,9 +118,9 @@ export const mapSelezioneOutputRows = (rows = []) =>
     diocesi: row.diocesiDescrizione || getSelectLabel(els.selezioneDiocesiSelect),
     parrocchia: row.parrocchiaDescrizione || getSelectLabel(els.selezioneParrocchiaSelect),
     comunita: getSelezioneComunitaLabel(row),
-    responsabile: row.responsabile || "",
-    telefono: row.telefono || "",
-    email: row.email || "",
+    responsabile: row.nomeResponsabile || "",
+    telefono: row.telefonoResponsabile || "",
+    email: row.emailResponsabile || "",
     sourceRow: row,
   }));
 
@@ -211,24 +224,27 @@ export const exportSelezioneCsv = async () => {
     state.selezioneRows = rows;
     renderSelezioneOutput();
 
-    const csvRows = rows.map((row) => ({
-      diocesi: row.diocesi || "",
-      parrocchia: row.parrocchia || "",
-      comunita: row.comunita || "",
-      responsabile: row.responsabile || "",
-      email: row.email || "",
-      telefono: row.telefono || "",
-    }));
+    // Esporta tutti i campi di sourceRow (che corrisponde a tutti i campi della tabella comunita)
+    const allRows = rows.map(row => row.sourceRow || row);
+    if (!allRows.length) throw new Error("Nessun dato da esportare.");
+    const allFields = Object.keys(allRows[0]);
+    const csv = [
+      allFields.join(";"),
+      ...allRows.map(r => allFields.map(f => `"${String(r[f] ?? "").replace(/"/g, '""')}"`).join(";"))
+    ].join("\r\n");
 
-    const res = await apiFetch("/api/selezione/export-csv", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rows: csvRows }),
-    });
-    const payload = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(payload.error || "Errore durante l'export CSV.");
+    // Download diretto lato client
+    const filename = `SelezioneDati.csv`;
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
     await resetSelezioneForm();
-    setStatus(`File CSV generato: ${payload.filePath || "selezione_output.csv"}`);
+    setStatus(`File CSV generato: ${filename}`);
   } catch (error) {
     setStatus(error.message || "Errore durante l'export CSV.");
   }
@@ -248,6 +264,8 @@ export const resetSelezioneForm = async () => {
     els.selezioneDeveFareAnnuncio,
     els.selezioneInizioCorsoCatechisti,
     els.selezioneInizioCorsoResponsabili,
+    els.selezioneAltreComunita,
+    els.selezioneCatechesiInCarcere,
   ].forEach((checkbox) => {
     if (checkbox) checkbox.checked = false;
   });

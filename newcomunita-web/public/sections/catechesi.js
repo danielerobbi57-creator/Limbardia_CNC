@@ -9,6 +9,68 @@ import {
 import { apiFetch } from "../js/api.js";
 import { isCatechesiReadOnly, applyCatechesiReadOnly } from "../js/permissions.js";
 import { openDangerModal } from "./dangerModal.js";
+// Funzione di esportazione CSV per Catechesi (corretta)
+function exportCatechesiCsv() {
+  const nomeCatechesi = els.catechesiSearch?.value?.trim() || "Tutte";
+  // Usa i dati filtrati e visualizzati
+  const rows = state.catechesi || [];
+  if (!rows.length) {
+    if (typeof setStatus === "function") setStatus("Nessun dato da esportare.");
+    return;
+  }
+  const csvRows = rows.map(row => ({
+    Cod: row.id ?? "",
+    Diocesi: row.diocesiDescrizione ?? "",
+    Parrocchia: row.parrocchiaDescrizione ?? "",
+    "Data Annunci": row.dataAnnuncio ?? "",
+    "Data Inizio": row.dataInizio ?? "",
+    Equipe: row.equipe ?? "",
+    Telefono: row.telEquipe ?? "",
+    "E-Mail": row.email ?? "",
+    Luogo: row.luogo ?? "",
+    Giorni: row.giorni ?? ""
+  }));
+  const header = [
+    "Cod.",
+    "Diocesi",
+    "Parrocchia",
+    "Data Annunci",
+    "Data Inizio",
+    "Equipe",
+    "Telefono",
+    "E-Mail",
+    "Luogo",
+    "Giorni"
+  ].join(";");
+  const csv = [
+    header,
+    ...csvRows.map(r => [
+      r.Cod,
+      r.Diocesi,
+      r.Parrocchia,
+      r["Data Annunci"],
+      r["Data Inizio"],
+      r.Equipe,
+      r.Telefono,
+      r["E-Mail"],
+      r.Luogo,
+      r.Giorni
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";") )
+  ].join("\r\n");
+  const filename = `Catechesi_${nomeCatechesi}.csv`;
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const catechesiCsvBtn = document.getElementById("catechesiExportCsvBtn");
+  if (catechesiCsvBtn) catechesiCsvBtn.addEventListener("click", exportCatechesiCsv);
+});
 
 export const clearCatechesiDetails = () => {
   if (els.catechesiForm) els.catechesiForm.reset();
@@ -105,6 +167,22 @@ export const applyCatechesiFilters = () => {
   renderCatechesiList();
 };
 
+export const fetchCswCatechesi = async (id) => {
+  try {
+    const res = await apiFetch(`/api/catechesi/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error("Errore nel recupero della riga.");
+    const row = await res.json();
+    const perms = window.appPermissions || {};
+    state.selectedCatechesiId = row.id;
+    state.catechesiIsNew = false;
+    fillCatechesiDetails(row);
+    updateCatechesiModalUI();
+    openCatechesiModal();
+  } catch (e) {
+    alert(e.message || "Accesso negato o record non trovato.");
+  }
+};
+
 export const renderCatechesiList = () => {
   if (!els.catechesiListBody) return;
   els.catechesiListBody.innerHTML = "";
@@ -119,6 +197,9 @@ export const renderCatechesiList = () => {
   }
 
   state.catechesi.forEach((row) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "list-item-wrapper";
+
     const item = document.createElement("button");
     item.type = "button";
     item.className = "list-item";
@@ -140,7 +221,9 @@ export const renderCatechesiList = () => {
       item.classList.add("active");
     }
     item.addEventListener("click", () => selectCatechesi(row.id));
-    els.catechesiListBody.appendChild(item);
+
+    wrapper.appendChild(item);
+    els.catechesiListBody.appendChild(wrapper);
   });
 };
 
@@ -161,6 +244,13 @@ export const fillCatechesiDetails = (row) => {
 export const selectCatechesi = (id) => {
   const row = state.catechesi.find((item) => String(item.id) === String(id));
   if (!row) return;
+  const perms = window.appPermissions || {};
+  if (!perms.fullAccess && perms.scope && perms.scope.diocesiId) {
+    if (String(row.diocesiId) !== String(perms.scope.diocesiId)) {
+      setStatus("Non puoi modificare questa catechesi: la diocesi non è abilitata per il tuo accesso.");
+      return;
+    }
+  }
   state.selectedCatechesiId = row.id;
   state.catechesiIsNew = false;
   fillCatechesiDetails(row);

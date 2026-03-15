@@ -6,6 +6,68 @@ import {
   applyPassaggiReadOnly,
 } from "../js/permissions.js";
 import { openDangerModal } from "./dangerModal.js";
+// Funzione di esportazione CSV per Passaggi (corretta)
+function exportPassaggiCsv() {
+  const nomePassaggi = els.passaggiDiocesiSelect?.options[els.passaggiDiocesiSelect.selectedIndex]?.text || "Tutti";
+  // Usa i dati filtrati e visualizzati
+  const rows = state.passaggi || [];
+  if (!rows.length) {
+    if (typeof setStatus === "function") setStatus("Nessun dato da esportare.");
+    return;
+  }
+  const csvRows = rows.map(row => ({
+    Cod: row.id ?? "",
+    Tappa: row.tappaDescrizione ?? "",
+    Diocesi: row.diocesiDescrizione ?? "",
+    Parrocchia: row.parrocchiaDescrizione ?? "",
+    "Comunità": row.comunitaDescrizione ?? "",
+    "Data Convibenza": row.dataConv ?? "",
+    Equipe: row.equipe ?? "",
+    Telefono: row.telEquipe ?? "",
+    "E-Mail": row.email ?? "",
+    Luogo: row.luogo ?? ""
+  }));
+  const header = [
+    "Cod.",
+    "Tappa",
+    "Diocesi",
+    "Parrocchia",
+    "Comunità",
+    "Data Convibenza",
+    "Equipe",
+    "Telefono",
+    "E-Mail",
+    "Luogo"
+  ].join(";");
+  const csv = [
+    header,
+    ...csvRows.map(r => [
+      r.Cod,
+      r.Tappa,
+      r.Diocesi,
+      r.Parrocchia,
+      r["Comunità"],
+      r["Data Convibenza"],
+      r.Equipe,
+      r.Telefono,
+      r["E-Mail"],
+      r.Luogo
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";") )
+  ].join("\r\n");
+  const filename = `Passaggi_${nomePassaggi}.csv`;
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const passaggiCsvBtn = document.getElementById("passaggiExportCsvBtn");
+  if (passaggiCsvBtn) passaggiCsvBtn.addEventListener("click", exportPassaggiCsv);
+});
 
 export const clearPassaggiDetails = () => {
   els.passaggiForm.reset();
@@ -56,6 +118,22 @@ export const updatePassaggiModalUI = () => {
   applyPassaggiReadOnly();
 };
 
+export const fetchCswPassaggio = async (id) => {
+  try {
+    const res = await apiFetch(`/api/passaggi/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error("Errore nel recupero della riga.");
+    const row = await res.json();
+    state.selectedPassaggioId = row.id;
+    state.passaggiIsNew = false;
+    fillPassaggioDetails(row);
+    renderPassaggiList();
+    updatePassaggiModalUI();
+    openPassaggiModal();
+  } catch (e) {
+    alert(e.message || "Accesso negato o record non trovato.");
+  }
+};
+
 export const renderPassaggiList = () => {
   els.passaggiListBody.innerHTML = "";
   els.passaggiCount.textContent = state.passaggi.length;
@@ -82,6 +160,11 @@ export const renderPassaggiList = () => {
       state.parrocchieList.find((item) => String(item.id) === String(row.parrocchiaId))
         ?.descrizione ||
       "-";
+    const comunitaDescrizione = row.comunitaDescrizione || row.comunita || "-";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "list-item-wrapper";
+
     const item = document.createElement("button");
     item.type = "button";
     item.className = "list-item";
@@ -91,7 +174,7 @@ export const renderPassaggiList = () => {
         <span>${tappaDescrizione}</span>
         <span>${diocesiDescrizione}</span>
         <span>${parrocchiaDescrizione}</span>
-        <span>${row.comunita || "-"}</span>
+        <span>${comunitaDescrizione}</span>
         <span>${formatDateDisplayOrRaw(row.dataConv) || "-"}</span>
         <span>${row.equipe || "-"}</span>
         <span>${row.telEquipe || "-"}</span>
@@ -103,7 +186,9 @@ export const renderPassaggiList = () => {
       item.classList.add("active");
     }
     item.addEventListener("click", () => selectPassaggio(row.id));
-    els.passaggiListBody.appendChild(item);
+
+    wrapper.appendChild(item);
+    els.passaggiListBody.appendChild(wrapper);
   });
 };
 
@@ -123,6 +208,13 @@ export const fillPassaggioDetails = (row) => {
 export const selectPassaggio = (id) => {
   const row = state.passaggi.find((item) => String(item.id) === String(id));
   if (!row) return;
+  const perms = window.appPermissions || {};
+  if (!perms.fullAccess && perms.scope && perms.scope.diocesiId) {
+    if (String(row.diocesiId) !== String(perms.scope.diocesiId)) {
+      setStatus("Non puoi modificare questo passaggio: la diocesi non è abilitata per il tuo accesso.");
+      return;
+    }
+  }
   state.selectedPassaggioId = row.id;
   state.passaggiIsNew = false;
   fillPassaggioDetails(row);

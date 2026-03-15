@@ -2,6 +2,24 @@ import { state, els } from "../js/state.js";
 import { setStatus } from "../js/utils.js";
 import { apiFetch } from "../js/api.js";
 
+export const exportTappeCsv = () => {
+  const rows = state.tappe;
+  if (!rows.length) { alert("Nessun dato da esportare."); return; }
+  const csvRows = rows.map(row => ({
+    id: row.id ?? "",
+    descrizione: row.descrizione ?? ""
+  }));
+  const header = Object.keys(csvRows[0]).join(";");
+  const csv = [header, ...csvRows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"))].join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "Tappe.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 export const clearTappeDetails = () => {
   els.tappeForm.reset();
   state.selectedTappaId = null;
@@ -22,6 +40,20 @@ export const fillTappaDetails = (row) => {
   els.tappaDescrizioneEdit.value = row.descrizione || "";
 };
 
+export const fetchCswTappa = async (id) => {
+  try {
+    const res = await apiFetch(`/api/tappe/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error("Errore nel recupero della riga.");
+    const row = await res.json();
+    state.selectedTappaId = row.id;
+    fillTappaDetails(row);
+    renderTappeList();
+    openTappaModal();
+  } catch (e) {
+    alert(e.message || "Accesso negato o record non trovato.");
+  }
+};
+
 export const renderTappeList = () => {
   els.tappeListBody.innerHTML = "";
   els.tappeCount.textContent = state.tappe.length;
@@ -35,6 +67,9 @@ export const renderTappeList = () => {
   }
 
   state.tappe.forEach((row) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "list-item-wrapper";
+
     const item = document.createElement("button");
     item.type = "button";
     item.className = "list-item";
@@ -49,7 +84,9 @@ export const renderTappeList = () => {
       item.classList.add("active");
     }
     item.addEventListener("click", () => selectTappa(row.id));
-    els.tappeListBody.appendChild(item);
+
+    wrapper.appendChild(item);
+    els.tappeListBody.appendChild(wrapper);
   });
 };
 
@@ -85,6 +122,7 @@ export const saveTappa = async () => {
     if (!res.ok) throw new Error("Errore durante il salvataggio");
     setStatus("Salvato.");
     await loadTappe();
+    closeTappaModal();
   } catch (error) {
     setStatus(error.message);
   }

@@ -29,77 +29,11 @@ const USERS = {
 	},
 };
 
-const GESTIONE_SCOPE_MAP = {
-	Bergamo: {
-		"Bergamo Maria Assunta Cologno": "Uno",
-		"Bergamo S.Antonio da Padova": "Due",
-	},
-	Brescia: {
-		"Brescia Chiari": "Tre",
-		"Brescia Erbanno": "Quattro",
-		"Brescia Gottolengo": "Cinque",
-		"Brescia Nozza": "Sei",
-		"Brescia San Pancrazio": "Sette",
-		"Brescia Santissima Trinità": "Otto",
-		"Brescia Verolanova": "Nove",
-		"Brescia Volta": "Dieci",
-	},
-	Cremona: {
-		"Cremona Cassano D'Adda": "Undici",
-		"Cremona Sant'Ilario": "Dodici",
-		"Cremona Viadana": "Tredici",
-	},
-	Fidenza: {
-		"Fidenza Pellegrino Parmense": "Quattordici",
-		"Fidenza San Pedretto": "Quindici",
-	},
-	Mantova: {
-		"Mantova San Pio X": "Sedici",
-	},
-	Milano: {
-		"Milano Baggio": "Diciassette",
-		"Milano Madonna dei poveri": "Diciotto",
-		"Milano Mezzate": "Diciannove",
-		"Milano S. Benedetto Don Orione": "Venti",
-		"Milano S. Giovanni Crisostomo": "Ventuno",
-		"Milano San Donato": "Ventidue",
-		"Milano San Gerolamo Emiliani": "Ventitre",
-		"Milano San Martino": "Ventiquattro",
-		"Milano Sant' Agostino": "Venticonque",
-		"Milano Santa Rita": "Ventisei",
-		"Milano Santi Nabore e Felice": "Ventisette",
-		"Milano Zivido": "Ventotto",
-	},
-	Pavia: {
-		"Pavia San Francesco": "Ventinove",
-		"Pavia Santa Maria della Scala": "Trenta",
-	},
-	Piacenza: {
-		"Piacenza Borgonovo Val Tidone": "Trentuno",
-		"Piacenza Caorso": "Trentadue",
-		"Piacenza Sacra Famiglia": "Trentatre",
-		"Piacenza San Giuseppe Operaio": "Trentaquattro",
-		"Piacenza Santi Angeli Custodi": "Trentacinque",
-		"Piacenza Santissima Trinità": "Trentasei",
-	},
-	Verona: {
-		"Verona Borgonuovo Beata Vergine Maria": "Trentasette",
-		"Verona Cà degli Oppi": "Trentotto",
-		"Verona Carcere": "Trentanove",
-		"Verona Madonna della Fraternità": "Quaranta",
-		"Verona Polpenazze": "Quarantuno",
-		"Verona San Pietro Apostolo": "Quarantadue",
-		"Verona Sanguinetto": "Quarantatre",
-		"Verona Santa Teresa": "Quarantaquattro",
-		"Verona Tempio Votivo": "Quarantacinque",
-	},
-};
-
 const sessions = new Map();
 
 // Update these if your table/column names differ in Access.
-const DB_PATH = path.join(__dirname, "..", "NewComunita.accdb");
-const CSV_EXPORT_DIR = path.join(__dirname, "..");
+const DB_PATH = path.join(__dirname, "..", "NewComunita_Ultimate.accdb");
+const CSV_EXPORT_DIR = "E:/Scrivania Cammino Neocatecumenale/CNCLombardia_Ultimate/CSV";
 const schema = {
 	tables: {
 		comunita: "Comunità",
@@ -132,31 +66,44 @@ const schema = {
 		id: "ID",
 		diocesiId: "IDDiocesi",
 		parrocchiaId: "IDParrocchia",
+		comunita: "NrComunità",
 		tappaId: "IDTappa",
-		comunita: "Comunità",
-		numerocatechisti: "NumeroCatechisti",
-		NTC: "NTC",
-		NRF: "NRF",
-		nata: "Nata",
-		dataPassaggio: "DataPassaggio",
-		responsabile: "Responsabile",
-		telefono: "Telefono",
-		email: "email",
+		dataTappa: "DataTappa",
+		nrFratelli: "NrFratelli",
+		nrCatechisti: "NRCatechisti",
+		nomeResponsabile: "NomeResponsabile",
+		emailResponsabile: "EMailResponsabile",
+		telefonoResponsabile: "TelefonoResponsabile",
+		pedriodoNascita: "PedriodoNascita",
+		equipeCatechisti: "EquipeCatechisti",
+		capoEquipe: "CapoEquipe",
+		telefonoCapoEquipe: "TelefonoCapoEquipe",
+		emailCapoEquipe: "EMailCapoEquipe",
+		fratello1: "Fratello1",
+		fratello2: "Fratello2",
+		fratello3: "Fratello3",
+		fratello4: "Fratello4",
+		fratello5: "Fratello5",
+		fratello6: "Fratello6",
+		fratello7: "Fratello7",
+		fratello8: "Fratello8",
+		fratello9: "Fratello9",
+		fratello10: "Fratello10",
 		collaboratoreZona: "CollaboratoreZona",
-		backup: "Backup",
 		ostiario: "Ostiario",
 		primaComunita: "PrimaComunità",
 		altrecomunita: "AltreComunità",
-		nomail: "NoMail",
-		carcere: "Carcere",
-		scrutatio: "Scrutatio",
-		pellegrinaggi: "Pellegrinaggi",
 		postCresima: "PostCresima",
-		seguitaitineranti: "SeguitaItineranti",
-		inizioCorsoItineranti: "InizioCorsoItineranti",
-		inizioCorsoResponsabili: "InizioCorsoResponsabili",
+		eUnaComunita: "EUnaComunita",
+		catechesiInCarcere: "CatechesiInCarcere",
 		deveFareAnnuncio: "DeveFareAnnuncio",
-		contaPerComunita: "ContaPerComunità",
+		pellegrinaggiRagazzi: "PellegrinaggiRagazzi",
+		corsoItineranti: "CorsoItineranti",
+		corsoResponsabili: "CorsoResponsbili",
+		seguitaitineranti: "SeguitaItineranti",
+		scrutatio: "Scrutatio",
+		cancellato: "Cancellato",
+		uno: "Uno"
 	},
 	passaggi: {
 		id: "ID_Pass",
@@ -362,7 +309,10 @@ const applyScopeFilters = (req, filters, diocesiSqlExpr, parrocchiaSqlExpr) => {
 		return;
 	}
 	filters.push(`${diocesiSqlExpr} = ${toNumber(scope.diocesiId)}`);
-	filters.push(`${parrocchiaSqlExpr} = ${toNumber(scope.parrocchiaId)}`);
+	// Se l'utente è Gestione, non filtrare per parrocchia
+	if (scope.parrocchiaId) {
+		filters.push(`${parrocchiaSqlExpr} = ${toNumber(scope.parrocchiaId)}`);
+	}
 };
 
 const normalizeScopeName = (value) =>
@@ -398,6 +348,64 @@ const resolveScopeByNames = async (diocesiDescrizione, parrocchiaDescrizione) =>
 	};
 };
 
+// ─── Builder SQL comunità (evita duplicazione tra GET all e GET by ID) ────────
+const buildComunitaSql = (whereClause, orderByClause = null) => {
+	const { tables, comunita, diocesi, parrocchia, tappe } = schema;
+	return `SELECT
+		c.${q(comunita.id)} AS id,
+		c.${q(comunita.diocesiId)} AS diocesiId,
+		d.${q(diocesi.descrizione)} AS diocesiDescrizione,
+		c.${q(comunita.parrocchiaId)} AS parrocchiaId,
+		p.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
+		c.${q(comunita.tappaId)} AS tappaId,
+		t.${q(tappe.descrizione)} AS tappaDescrizione,
+		c.${q(comunita.comunita)} AS comunita,
+		c.${q(comunita.dataTappa)} AS dataTappa,
+		c.${q(comunita.nrFratelli)} AS nrFratelli,
+		c.${q(comunita.nrCatechisti)} AS nrCatechisti,
+		c.${q(comunita.nomeResponsabile)} AS nomeResponsabile,
+		c.${q(comunita.emailResponsabile)} AS emailResponsabile,
+		c.${q(comunita.telefonoResponsabile)} AS telefonoResponsabile,
+		c.${q(comunita.pedriodoNascita)} AS pedriodoNascita,
+		c.${q(comunita.equipeCatechisti)} AS equipeCatechisti,
+		c.${q(comunita.capoEquipe)} AS capoEquipe,
+		c.${q(comunita.telefonoCapoEquipe)} AS telefonoCapoEquipe,
+		c.${q(comunita.emailCapoEquipe)} AS emailCapoEquipe,
+		c.${q(comunita.fratello1)} AS fratello1,
+		c.${q(comunita.fratello2)} AS fratello2,
+		c.${q(comunita.fratello3)} AS fratello3,
+		c.${q(comunita.fratello4)} AS fratello4,
+		c.${q(comunita.fratello5)} AS fratello5,
+		c.${q(comunita.fratello6)} AS fratello6,
+		c.${q(comunita.fratello7)} AS fratello7,
+		c.${q(comunita.fratello8)} AS fratello8,
+		c.${q(comunita.fratello9)} AS fratello9,
+		c.${q(comunita.fratello10)} AS fratello10,
+		c.${q(comunita.collaboratoreZona)} AS collaboratoreZona,
+		c.${q(comunita.ostiario)} AS ostiario,
+		c.${q(comunita.primaComunita)} AS primaComunita,
+		c.${q(comunita.altrecomunita)} AS altrecomunita,
+		c.${q(comunita.postCresima)} AS postCresima,
+		c.${q(comunita.eUnaComunita)} AS eUnaComunita,
+		c.${q(comunita.catechesiInCarcere)} AS catechesiInCarcere,
+		c.${q(comunita.deveFareAnnuncio)} AS deveFareAnnuncio,
+		c.${q(comunita.pellegrinaggiRagazzi)} AS pellegrinaggiRagazzi,
+		c.${q(comunita.corsoItineranti)} AS corsoItineranti,
+		c.${q(comunita.corsoResponsabili)} AS corsoResponsabili,
+		c.${q(comunita.seguitaitineranti)} AS seguitaitineranti,
+		c.${q(comunita.scrutatio)} AS scrutatio,
+		c.${q(comunita.cancellato)} AS cancellato,
+		c.${q(comunita.uno)} AS uno
+	FROM ((
+		${q(tables.comunita)} c
+		LEFT JOIN ${q(tables.diocesi)} d ON c.${q(comunita.diocesiId)} = d.${q(diocesi.id)}
+		)
+		LEFT JOIN ${q(tables.parrocchia)} p ON c.${q(comunita.parrocchiaId)} = p.${q(parrocchia.id)}
+		)
+		LEFT JOIN ${q(tables.tappe)} t ON c.${q(comunita.tappaId)} = t.${q(tappe.id)}
+	${whereClause}${orderByClause ? `\n\tORDER BY ${orderByClause}` : ""}`;
+};
+
 app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -406,15 +414,25 @@ app.post("/api/login", async (req, res) => {
 	const userId = String(body.userId || "").trim();
 	const password = String(body.password || "");
 	const diocesi = String(body.diocesi || "").trim();
-	const parrocchia = String(body.parrocchia || "").trim();
 
 	let session = null;
 
 	if (userId === "Gestione") {
-		const diocesiMap = GESTIONE_SCOPE_MAP[diocesi];
-		const expectedPassword = diocesiMap ? diocesiMap[parrocchia] : null;
-		if (!diocesiMap || !expectedPassword) {
-			res.status(400).json({ error: "Seleziona diocesi e parrocchia valide." });
+		// Password per diocesi
+		const diocesiPasswords = {
+			Bergamo: "Uno",
+			Brescia: "Due",
+			Cremona: "Tre",
+			Fidenza: "Quattro",
+			Mantova: "Cinque",
+			Milano: "Sei",
+			Pavia: "Sette",
+			Piacenza: "Otto",
+			Verona: "Nove",
+		};
+		const expectedPassword = diocesiPasswords[diocesi];
+		if (!expectedPassword) {
+			res.status(400).json({ error: "Seleziona una diocesi valida." });
 			return;
 		}
 		if (!password || password !== expectedPassword) {
@@ -423,15 +441,22 @@ app.post("/api/login", async (req, res) => {
 		}
 
 		try {
-			const scope = await resolveScopeByNames(diocesi, parrocchia);
-			if (!scope) {
-				res.status(400).json({ error: "Diocesi o parrocchia non trovate nel database." });
+			// Recupera solo la diocesi selezionata come scope
+			const { tables, diocesi: diocesiSchema } = schema;
+			const sql = `SELECT d.${q(diocesiSchema.id)} AS diocesiId, d.${q(diocesiSchema.descrizione)} AS diocesiDescrizione FROM ${q(tables.diocesi)} d WHERE d.${q(diocesiSchema.descrizione)} = ${toText(diocesi)}`;
+			const rows = await connection.query(sql);
+			if (!rows.length) {
+				res.status(400).json({ error: "Diocesi non trovata nel database." });
 				return;
 			}
+			const scope = {
+				diocesiId: Number(rows[0].diocesiId),
+				diocesiDescrizione: diocesi,
+			};
 			session = {
 				userId,
 				fullAccess: true,
-				sections: ["*"],
+				sections: ["comunita", "catechesi", "passaggi"],
 				readOnly: false,
 				scope,
 			};
@@ -560,7 +585,7 @@ app.get("/api/parrocchie", async (req, res) => {
 		}));
 		res.json(normalized);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -577,13 +602,14 @@ app.get("/api/tappe", async (_req, res) => {
 		}));
 		res.json(normalized);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
+
 app.get("/api/comunita", requireFullAccess, async (req, res) => {
-	const { tables, comunita, diocesi, parrocchia, tappe } = schema;
-	const { diocesiId, parrocchiaId } = req.query;
+	const { comunita, diocesi, parrocchia } = schema;
+	const { diocesiId, parrocchiaId, eUnaComunita } = req.query;
 	const filters = [];
 
 	if (diocesiId) {
@@ -592,60 +618,21 @@ app.get("/api/comunita", requireFullAccess, async (req, res) => {
 	if (parrocchiaId) {
 		filters.push(`c.${q(comunita.parrocchiaId)} = ${toNumber(parrocchiaId)}`);
 	}
+	if (typeof eUnaComunita !== "undefined") {
+		// Access JET SQL usa True/False come letterali booleani
+		filters.push(`c.${q(comunita.eUnaComunita)} = ${eUnaComunita === "true" ? "True" : "False"}`);
+	}
 	applyScopeFilters(req, filters, `c.${q(comunita.diocesiId)}`, `c.${q(comunita.parrocchiaId)}`);
 
 	const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
-	const sql = `SELECT
-			c.${q(comunita.id)} AS id,
-			c.${q(comunita.diocesiId)} AS diocesiId,
-			d.${q(diocesi.descrizione)} AS diocesiDescrizione,
-			c.${q(comunita.parrocchiaId)} AS parrocchiaId,
-			p.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
-			c.${q(comunita.tappaId)} AS tappaId,
-			t.${q(tappe.descrizione)} AS tappaDescrizione,
-			c.${q(comunita.comunita)} AS comunita,
-			c.${q(comunita.numerocatechisti)} AS numerocatechisti,
-			c.${q(comunita.NTC)} AS NTC,
-			c.${q(comunita.NRF)} AS NRF,
-			c.${q(comunita.nata)} AS nata,
-			c.${q(comunita.dataPassaggio)} AS dataPassaggio,
-			c.${q(comunita.responsabile)} AS responsabile,
-			c.${q(comunita.telefono)} AS telefono,
-			c.${q(comunita.email)} AS email,
-			c.${q(comunita.collaboratoreZona)} AS collaboratoreZona,
-			c.${q(comunita.backup)} AS backup,
-			c.${q(comunita.ostiario)} AS ostiario,
-			c.${q(comunita.primaComunita)} AS primaComunita,
-			c.${q(comunita.altrecomunita)} AS altrecomunita,
-			c.${q(comunita.nomail)} AS nomail,
-			c.${q(comunita.carcere)} AS carcere,
-			c.${q(comunita.scrutatio)} AS scrutatio,
-			c.${q(comunita.pellegrinaggi)} AS pellegrinaggi,
-			c.${q(comunita.postCresima)} AS postCresima,
-			c.${q(comunita.seguitaitineranti)} AS seguitaitineranti,
-			c.${q(comunita.inizioCorsoItineranti)} AS inizioCorsoItineranti,
-			c.${q(comunita.inizioCorsoResponsabili)} AS inizioCorsoResponsabili,
-			c.${q(comunita.deveFareAnnuncio)} AS deveFareAnnuncio,
-			c.${q(comunita.contaPerComunita)} AS contaPerComunita
-		FROM ((
-			${q(tables.comunita)} c
-			LEFT JOIN ${q(tables.diocesi)} d ON c.${q(comunita.diocesiId)} = d.${q(diocesi.id)}
-			)
-			LEFT JOIN ${q(tables.parrocchia)} p ON c.${q(comunita.parrocchiaId)} = p.${q(
-			parrocchia.id
-		)}
-			)
-			LEFT JOIN ${q(tables.tappe)} t ON c.${q(comunita.tappaId)} = t.${q(tappe.id)}
-		${where}
-		ORDER BY d.${q(diocesi.descrizione)}, p.${q(parrocchia.descrizione)}, c.${q(
-		comunita.comunita
-	)}`;
+	const orderBy = `d.${q(diocesi.descrizione)}, p.${q(parrocchia.descrizione)}, c.${q(comunita.comunita)}`;
+	const sql = buildComunitaSql(where, orderBy);
 
 	try {
 		const rows = await connection.query(sql);
 		res.json(rows);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -669,7 +656,7 @@ app.post("/api/selezione/export-csv", requireFullAccess, async (req, res) => {
 
 	const escapeCsv = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 	const header = ["diocesi", "parrocchia", "comunità", "responsabile", "email", "telefono"];
-	const lines = [header.join(",")];
+	const lines = [header.join(";")];
 
 	normalizedRows.forEach((row) => {
 		lines.push(
@@ -680,7 +667,7 @@ app.post("/api/selezione/export-csv", requireFullAccess, async (req, res) => {
 				escapeCsv(row.responsabile),
 				escapeCsv(row.email),
 				escapeCsv(row.telefono),
-			].join(",")
+			].join(";")
 		);
 	});
 
@@ -709,29 +696,41 @@ app.post("/api/comunita", requireFullAccess, async (req, res) => {
 		[comunita.parrocchiaId, toNumber(body.parrocchiaId)],
 		[comunita.tappaId, toNumber(body.tappaId)],
 		[comunita.comunita, toText(body.comunita)],
-		[comunita.numerocatechisti, toNumber(body.numerocatechisti)],
-		[comunita.NTC, toNumber(body.NTC)],
-		[comunita.NRF, toNumber(body.NRF)],
-		[comunita.nata, formatAccessDate(body.nata)],
-		[comunita.dataPassaggio, formatAccessDate(body.dataPassaggio)],
-		[comunita.responsabile, toText(body.responsabile)],
-		[comunita.telefono, toText(body.telefono)],
-		[comunita.email, toText(body.email)],
+		[comunita.dataTappa, toText(body.dataTappa)],
+		[comunita.nrFratelli, toText(body.nrFratelli)],
+		[comunita.nrCatechisti, toNumber(body.nrCatechisti)],
+		[comunita.nomeResponsabile, toText(body.nomeResponsabile)],
+		[comunita.emailResponsabile, toText(body.emailResponsabile)],
+		[comunita.telefonoResponsabile, toText(body.telefonoResponsabile)],
+		[comunita.pedriodoNascita, toText(body.pedriodoNascita)],
+		[comunita.equipeCatechisti, toText(body.equipeCatechisti)],
+		[comunita.capoEquipe, toText(body.capoEquipe)],
+		[comunita.telefonoCapoEquipe, toText(body.telefonoCapoEquipe)],
+		[comunita.emailCapoEquipe, toText(body.emailCapoEquipe)],
+		[comunita.fratello1, toText(body.fratello1)],
+		[comunita.fratello2, toText(body.fratello2)],
+		[comunita.fratello3, toText(body.fratello3)],
+		[comunita.fratello4, toText(body.fratello4)],
+		[comunita.fratello5, toText(body.fratello5)],
+		[comunita.fratello6, toText(body.fratello6)],
+		[comunita.fratello7, toText(body.fratello7)],
+		[comunita.fratello8, toText(body.fratello8)],
+		[comunita.fratello9, toText(body.fratello9)],
+		[comunita.fratello10, toText(body.fratello10)],
 		[comunita.collaboratoreZona, toBoolean(body.collaboratoreZona)],
-		[comunita.backup, toBoolean(body.backup)],
 		[comunita.ostiario, toBoolean(body.ostiario)],
 		[comunita.primaComunita, toBoolean(body.primaComunita)],
 		[comunita.altrecomunita, toBoolean(body.altrecomunita)],
-		[comunita.nomail, toBoolean(body.nomail)],
-		[comunita.carcere, toBoolean(body.carcere)],
-		[comunita.scrutatio, toBoolean(body.scrutatio)],
-		[comunita.pellegrinaggi, toBoolean(body.pellegrinaggi)],
 		[comunita.postCresima, toBoolean(body.postCresima)],
-		[comunita.seguitaitineranti, toBoolean(body.seguitaitineranti)],
-		[comunita.inizioCorsoItineranti, toBoolean(body.inizioCorsoItineranti)],
-		[comunita.inizioCorsoResponsabili, toBoolean(body.inizioCorsoResponsabili)],
+		[comunita.eUnaComunita, toBoolean(body.eUnaComunita)],
+		[comunita.catechesiInCarcere, toBoolean(body.catechesiInCarcere)],
 		[comunita.deveFareAnnuncio, toBoolean(body.deveFareAnnuncio)],
-		[comunita.contaPerComunita, toBoolean(body.contaPerComunita)],
+		[comunita.pellegrinaggiRagazzi, toBoolean(body.pellegrinaggiRagazzi)],
+		[comunita.corsoItineranti, toBoolean(body.corsoItineranti)],
+		[comunita.corsoResponsabili, toBoolean(body.corsoResponsabili)],
+		[comunita.seguitaitineranti, toBoolean(body.seguitaitineranti)],
+		[comunita.scrutatio, toBoolean(body.scrutatio)],
+		[comunita.cancellato, toBoolean(body.cancellato)],
 	];
 
 	const columnsList = values.map(([col]) => q(col)).join(", ");
@@ -784,27 +783,29 @@ app.post("/api/passaggi", requireWriteAccess("passaggi"), async (req, res) => {
 });
 
 app.get("/api/passaggi", requireSectionAccess("passaggi"), async (req, res) => {
-	const { tables, passaggi } = schema;
-	const comunitaSelect = passaggi.comunita
-		? `${q(passaggi.comunita)} AS comunita,`
-		: "NULL AS comunita,";
-	const filters = [];
-	applyScopeFilters(req, filters, q(passaggi.diocesiId), q(passaggi.parrocchiaId));
-	const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
+	const { tables, passaggi, tappe, diocesi, parrocchia, comunita: com } = schema;
 	const sqlPassaggi = `SELECT
-			${q(passaggi.id)} AS id,
-			${q(passaggi.tappaId)} AS tappaId,
-			${q(passaggi.diocesiId)} AS diocesiId,
-			${q(passaggi.parrocchiaId)} AS parrocchiaId,
-			${comunitaSelect}
-			${q(passaggi.dataConv)} AS dataConv,
-			${q(passaggi.equipe)} AS equipe,
-			${q(passaggi.telEquipe)} AS telEquipe,
-			${q(passaggi.email)} AS email,
-			${q(passaggi.luogo)} AS luogo
-		FROM ${q(tables.passaggi)}
-		${where}
-		ORDER BY ${q(passaggi.tappaId)}, ${q(passaggi.id)}`;
+			p.${q(passaggi.id)} AS id,
+			p.${q(passaggi.tappaId)} AS tappaId,
+			t.${q(tappe.descrizione)} AS tappaDescrizione,
+			p.${q(passaggi.diocesiId)} AS diocesiId,
+			d.${q(diocesi.descrizione)} AS diocesiDescrizione,
+			p.${q(passaggi.parrocchiaId)} AS parrocchiaId,
+			pr.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
+			p.${q(passaggi.comunita)} AS comunita,
+			c.${q(com.comunita)} AS comunitaDescrizione,
+			p.${q(passaggi.dataConv)} AS dataConv,
+			p.${q(passaggi.equipe)} AS equipe,
+			p.${q(passaggi.telEquipe)} AS telEquipe,
+			p.${q(passaggi.email)} AS email,
+			p.${q(passaggi.luogo)} AS luogo
+		FROM (((
+			${q(tables.passaggi)} p
+			LEFT JOIN ${q(tables.tappe)} t ON p.${q(passaggi.tappaId)} = t.${q(tappe.id)}
+			) LEFT JOIN ${q(tables.diocesi)} d ON p.${q(passaggi.diocesiId)} = d.${q(diocesi.id)}
+			) LEFT JOIN ${q(tables.parrocchia)} pr ON p.${q(passaggi.parrocchiaId)} = pr.${q(parrocchia.id)}
+			) LEFT JOIN ${q(tables.comunita)} c ON p.${q(passaggi.comunita)} = c.${q(com.id)}
+		ORDER BY t.${q(tappe.descrizione)}, p.${q(passaggi.id)}`;
 
 	try {
 		const rows = await connection.query(sqlPassaggi);
@@ -842,15 +843,12 @@ app.post("/api/catechesi", requireWriteAccess("catechesi"), async (req, res) => 
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
 app.get("/api/catechesi", requireSectionAccess("catechesi"), async (req, res) => {
 	const { tables, catechesi, diocesi, parrocchia } = schema;
-	const filters = [];
-	applyScopeFilters(req, filters, `c.${q(catechesi.diocesiId)}`, `c.${q(catechesi.parrocchiaId)}`);
-	const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
 	const sql = `SELECT
 			c.${q(catechesi.id)} AS id,
 			c.${q(catechesi.diocesiId)} AS diocesiId,
@@ -871,7 +869,6 @@ app.get("/api/catechesi", requireSectionAccess("catechesi"), async (req, res) =>
 			LEFT JOIN ${q(tables.parrocchia)} p ON c.${q(catechesi.parrocchiaId)} = p.${q(
 			parrocchia.id
 		)}
-		${where}
 		ORDER BY d.${q(diocesi.descrizione)}, p.${q(parrocchia.descrizione)}, c.${q(
 			catechesi.id
 		)}`;
@@ -880,7 +877,7 @@ app.get("/api/catechesi", requireSectionAccess("catechesi"), async (req, res) =>
 		const rows = await connection.query(sql);
 		res.json(rows);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -904,7 +901,7 @@ app.put("/api/diocesi/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -929,7 +926,7 @@ app.put("/api/parrocchie/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -948,7 +945,7 @@ app.put("/api/tappe/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -959,41 +956,67 @@ app.put("/api/comunita/:id", requireFullAccess, async (req, res) => {
 	const scope = getGestioneScope(req);
 	if (scope) {
 		body.diocesiId = scope.diocesiId;
-		body.parrocchiaId = scope.parrocchiaId;
+		// Se lo scope ha una parrocchia fissa, la imponiamo; altrimenti lasciamo quella del frontend
+		if (scope.parrocchiaId) {
+			body.parrocchiaId = scope.parrocchiaId;
+		}
 	}
 
 	const updates = [
 		[comunita.comunita, toText(body.comunita)],
-		[comunita.numerocatechisti, toNumber(body.numerocatechisti)],
-		[comunita.NTC, toNumber(body.NTC)],
-		[comunita.NRF, toNumber(body.NRF)],
-		[comunita.nata, formatAccessDate(body.nata)],
-		[comunita.dataPassaggio, formatAccessDate(body.dataPassaggio)],
-		[comunita.responsabile, toText(body.responsabile)],
-		[comunita.telefono, toText(body.telefono)],
-		[comunita.email, toText(body.email)],
+		[comunita.tappaId, toNumber(body.tappaId)],
+		[comunita.dataTappa, toText(body.dataTappa)],
+		[comunita.nrFratelli, toText(body.nrFratelli)],
+		[comunita.nrCatechisti, toNumber(body.nrCatechisti)],
+		[comunita.nomeResponsabile, toText(body.nomeResponsabile)],
+		[comunita.emailResponsabile, toText(body.emailResponsabile)],
+		[comunita.telefonoResponsabile, toText(body.telefonoResponsabile)],
+		[comunita.pedriodoNascita, toText(body.pedriodoNascita)],
+		[comunita.equipeCatechisti, toText(body.equipeCatechisti)],
+		[comunita.capoEquipe, toText(body.capoEquipe)],
+		[comunita.telefonoCapoEquipe, toText(body.telefonoCapoEquipe)],
+		[comunita.emailCapoEquipe, toText(body.emailCapoEquipe)],
+		[comunita.fratello1, toText(body.fratello1)],
+		[comunita.fratello2, toText(body.fratello2)],
+		[comunita.fratello3, toText(body.fratello3)],
+		[comunita.fratello4, toText(body.fratello4)],
+		[comunita.fratello5, toText(body.fratello5)],
+		[comunita.fratello6, toText(body.fratello6)],
+		[comunita.fratello7, toText(body.fratello7)],
+		[comunita.fratello8, toText(body.fratello8)],
+		[comunita.fratello9, toText(body.fratello9)],
+		[comunita.fratello10, toText(body.fratello10)],
 		[comunita.collaboratoreZona, toBoolean(body.collaboratoreZona)],
-		[comunita.backup, toBoolean(body.backup)],
 		[comunita.ostiario, toBoolean(body.ostiario)],
 		[comunita.primaComunita, toBoolean(body.primaComunita)],
 		[comunita.altrecomunita, toBoolean(body.altrecomunita)],
-		[comunita.nomail, toBoolean(body.nomail)],
-		[comunita.carcere, toBoolean(body.carcere)],
-		[comunita.scrutatio, toBoolean(body.scrutatio)],
-		[comunita.pellegrinaggi, toBoolean(body.pellegrinaggi)],
 		[comunita.postCresima, toBoolean(body.postCresima)],
-		[comunita.seguitaitineranti, toBoolean(body.seguitaitineranti)],
-		[comunita.inizioCorsoItineranti, toBoolean(body.inizioCorsoItineranti)],
-		[comunita.inizioCorsoResponsabili, toBoolean(body.inizioCorsoResponsabili)],
+		[comunita.eUnaComunita, toBoolean(body.eUnaComunita)],
+		[comunita.catechesiInCarcere, toBoolean(body.catechesiInCarcere)],
 		[comunita.deveFareAnnuncio, toBoolean(body.deveFareAnnuncio)],
-		[comunita.contaPerComunita, toBoolean(body.contaPerComunita)],
+		[comunita.pellegrinaggiRagazzi, toBoolean(body.pellegrinaggiRagazzi)],
+		[comunita.corsoItineranti, toBoolean(body.corsoItineranti)],
+		[comunita.corsoResponsabili, toBoolean(body.corsoResponsabili)],
+		[comunita.seguitaitineranti, toBoolean(body.seguitaitineranti)],
+		[comunita.scrutatio, toBoolean(body.scrutatio)],
+		[comunita.cancellato, toBoolean(body.cancellato)],
 	];
+
+	// Aggiorna diocesi/parrocchia se forniti nel payload (modalità Altri Fratelli)
+	if (body.diocesiId) {
+		updates.push([comunita.diocesiId, toNumber(body.diocesiId)]);
+	}
+	if (body.parrocchiaId) {
+		updates.push([comunita.parrocchiaId, toNumber(body.parrocchiaId)]);
+	}
 
 	const setClause = updates.map(([col, val]) => `${q(col)} = ${val}`).join(", ");
 	const filters = [`${q(comunita.id)} = ${toNumber(id)}`];
 	if (scope) {
 		filters.push(`${q(comunita.diocesiId)} = ${toNumber(scope.diocesiId)}`);
-		filters.push(`${q(comunita.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
+		if (scope.parrocchiaId) {
+			filters.push(`${q(comunita.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
+		}
 	}
 	const sql = `UPDATE ${q(tables.comunita)} SET ${setClause} WHERE ${filters.join(" AND ")}`;
 
@@ -1001,7 +1024,7 @@ app.put("/api/comunita/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1043,7 +1066,7 @@ app.put("/api/passaggi/:id", requireWriteAccess("passaggi"), async (req, res) =>
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1080,7 +1103,7 @@ app.put("/api/catechesi/:id", requireWriteAccess("catechesi"), async (req, res) 
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1091,7 +1114,9 @@ app.delete("/api/comunita/:id", requireFullAccess, async (req, res) => {
 	const filters = [`${q(comunita.id)} = ${toNumber(id)}`];
 	if (scope) {
 		filters.push(`${q(comunita.diocesiId)} = ${toNumber(scope.diocesiId)}`);
-		filters.push(`${q(comunita.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
+		if (scope.parrocchiaId) {
+			filters.push(`${q(comunita.parrocchiaId)} = ${toNumber(scope.parrocchiaId)}`);
+		}
 	}
 	const sql = `DELETE FROM ${q(tables.comunita)} WHERE ${filters.join(" AND ")}`;
 
@@ -1099,7 +1124,7 @@ app.delete("/api/comunita/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1112,7 +1137,7 @@ app.delete("/api/diocesi/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1125,7 +1150,7 @@ app.delete("/api/parrocchie/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1138,7 +1163,7 @@ app.delete("/api/tappe/:id", requireFullAccess, async (req, res) => {
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1157,7 +1182,7 @@ app.delete("/api/passaggi/:id", requireWriteAccess("passaggi"), async (req, res)
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1176,7 +1201,7 @@ app.delete("/api/passaggi", requireWriteAccess("passaggi"), async (req, res) => 
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1195,7 +1220,7 @@ app.delete("/api/catechesi/:id", requireWriteAccess("catechesi"), async (req, re
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 
@@ -1214,9 +1239,196 @@ app.delete("/api/catechesi", requireWriteAccess("catechesi"), async (req, res) =
 		await connection.execute(sql);
 		res.json({ ok: true });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
+
+// ─── CSW: recupero riga completa by id ────────────────────────────────────────
+
+app.get("/api/comunita/:id", requireFullAccess, async (req, res) => {
+	const { comunita } = schema;
+	const id = req.params.id;
+	const filters = [`c.${q(comunita.id)} = ${toNumber(id)}`];
+	applyScopeFilters(req, filters, `c.${q(comunita.diocesiId)}`, `c.${q(comunita.parrocchiaId)}`);
+	const where = `WHERE ${filters.join(" AND ")}`;
+	const sql = buildComunitaSql(where);
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		res.json(rows[0]);
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+app.get("/api/passaggi/:id", requireSectionAccess("passaggi"), async (req, res) => {
+	const { tables, passaggi, diocesi, parrocchia, tappe } = schema;
+	const id = req.params.id;
+	const comunitaSelect = passaggi.comunita
+		? `pass.${q(passaggi.comunita)} AS comunita,`
+		: "NULL AS comunita,";
+	const filters = [`pass.${q(passaggi.id)} = ${toNumber(id)}`];
+	const scope = getGestioneScope(req);
+	if (scope) {
+		filters.push(`pass.${q(passaggi.diocesiId)} = ${toNumber(scope.diocesiId)}`);
+	}
+	const where = `WHERE ${filters.join(" AND ")}`;
+	const sql = `SELECT
+		pass.${q(passaggi.id)} AS id,
+		pass.${q(passaggi.tappaId)} AS tappaId,
+		t.${q(tappe.descrizione)} AS tappaDescrizione,
+		pass.${q(passaggi.diocesiId)} AS diocesiId,
+		d.${q(diocesi.descrizione)} AS diocesiDescrizione,
+		pass.${q(passaggi.parrocchiaId)} AS parrocchiaId,
+		p.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
+		${comunitaSelect}
+		pass.${q(passaggi.dataConv)} AS dataConv,
+		pass.${q(passaggi.equipe)} AS equipe,
+		pass.${q(passaggi.telEquipe)} AS telEquipe,
+		pass.${q(passaggi.email)} AS email,
+		pass.${q(passaggi.luogo)} AS luogo
+	FROM (((
+		${q(tables.passaggi)} pass
+		LEFT JOIN ${q(tables.tappe)} t ON pass.${q(passaggi.tappaId)} = t.${q(tappe.id)}
+		)
+		LEFT JOIN ${q(tables.diocesi)} d ON pass.${q(passaggi.diocesiId)} = d.${q(diocesi.id)}
+		)
+		LEFT JOIN ${q(tables.parrocchia)} p ON pass.${q(passaggi.parrocchiaId)} = p.${q(parrocchia.id)}
+		)
+	${where}`;
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		res.json(rows[0]);
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+app.get("/api/catechesi/:id", requireSectionAccess("catechesi"), async (req, res) => {
+	const { tables, catechesi, diocesi, parrocchia } = schema;
+	const id = req.params.id;
+	const filters = [`c.${q(catechesi.id)} = ${toNumber(id)}`];
+	const scope = getGestioneScope(req);
+	if (scope) {
+		filters.push(`c.${q(catechesi.diocesiId)} = ${toNumber(scope.diocesiId)}`);
+	}
+	const where = `WHERE ${filters.join(" AND ")}`;
+	const sql = `SELECT
+		c.${q(catechesi.id)} AS id,
+		c.${q(catechesi.diocesiId)} AS diocesiId,
+		d.${q(diocesi.descrizione)} AS diocesiDescrizione,
+		c.${q(catechesi.parrocchiaId)} AS parrocchiaId,
+		p.${q(parrocchia.descrizione)} AS parrocchiaDescrizione,
+		c.${q(catechesi.equipe)} AS equipe,
+		c.${q(catechesi.telEquipe)} AS telEquipe,
+		c.${q(catechesi.email)} AS email,
+		'' AS luogo,
+		c.${q(catechesi.dataAnnuncio)} AS dataAnnuncio,
+		c.${q(catechesi.dataInizio)} AS dataInizio,
+		c.${q(catechesi.giorni)} AS giorni
+	FROM (
+		${q(tables.catechesi)} c
+		LEFT JOIN ${q(tables.diocesi)} d ON c.${q(catechesi.diocesiId)} = d.${q(diocesi.id)}
+		)
+		LEFT JOIN ${q(tables.parrocchia)} p ON c.${q(catechesi.parrocchiaId)} = p.${q(parrocchia.id)}
+	${where}`;
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		res.json(rows[0]);
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+app.get("/api/diocesi/:id", async (req, res) => {
+	const { tables, diocesi } = schema;
+	const id = req.params.id;
+	const filters = [`${q(diocesi.id)} = ${toNumber(id)}`];
+	const scope = getGestioneScope(req);
+	if (scope) {
+		filters.push(`${q(diocesi.id)} = ${toNumber(scope.diocesiId)}`);
+	}
+	const where = `WHERE ${filters.join(" AND ")}`;
+	const sql = `SELECT
+		${q(diocesi.id)} AS id,
+		${q(diocesi.descrizione)} AS descrizione_val,
+		${q(diocesi.vescovo)} AS vescovo_val,
+		${q(diocesi.telefono)} AS telefono_val,
+		${q(diocesi.email)} AS email_val
+	FROM ${q(tables.diocesi)}
+	${where}`;
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		const row = rows[0];
+		res.json({
+			id: row.id,
+			descrizione: row.descrizione_val,
+			vescovo: row.vescovo_val,
+			telefono: row.telefono_val,
+			email: row.email_val,
+		});
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+app.get("/api/parrocchie/:id", async (req, res) => {
+	const { tables, parrocchia, diocesi } = schema;
+	const id = req.params.id;
+	const filters = [`p.${q(parrocchia.id)} = ${toNumber(id)}`];
+	const scope = getGestioneScope(req);
+	if (scope) {
+		filters.push(`p.${q(parrocchia.diocesiId)} = ${toNumber(scope.diocesiId)}`);
+	}
+	const where = `WHERE ${filters.join(" AND ")}`;
+	const sql = `SELECT
+		p.${q(parrocchia.id)} AS id,
+		p.${q(parrocchia.descrizione)} AS descrizione_val,
+		p.${q(parrocchia.parroco)} AS parroco_val,
+		p.${q(parrocchia.telefono)} AS telefono_val,
+		p.${q(parrocchia.email)} AS email_val,
+		p.${q(parrocchia.diocesiId)} AS diocesiId,
+		d.${q(diocesi.descrizione)} AS diocesiDescrizione
+	FROM ${q(tables.parrocchia)} p
+	LEFT JOIN ${q(tables.diocesi)} d ON p.${q(parrocchia.diocesiId)} = d.${q(diocesi.id)}
+	${where}`;
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		const row = rows[0];
+		res.json({
+			id: row.id,
+			descrizione: row.descrizione_val,
+			parroco: row.parroco_val,
+			telefono: row.telefono_val,
+			email: row.email_val,
+			diocesiId: row.diocesiId,
+			diocesiDescrizione: row.diocesiDescrizione,
+		});
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+app.get("/api/tappe/:id", async (req, res) => {
+	const { tables, tappe } = schema;
+	const id = req.params.id;
+	const sql = `SELECT ${q(tappe.id)} AS id, ${q(tappe.descrizione)} AS descrizione_val
+		FROM ${q(tables.tappe)} WHERE ${q(tappe.id)} = ${toNumber(id)}`;
+	try {
+		const rows = await connection.query(sql);
+		if (!rows.length) { res.status(404).json({ error: "Record non trovato" }); return; }
+		const row = rows[0];
+		res.json({ id: row.id, descrizione: row.descrizione_val });
+	} catch (error) {
+		res.status(500).json({ error: formatDbError(error) });
+	}
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
 
 app.get("/api/schema/:table", requireFullAccess, async (req, res) => {
 	const tableKey = String(req.params.table || "").trim().toLowerCase();
@@ -1234,7 +1446,7 @@ app.get("/api/schema/:table", requireFullAccess, async (req, res) => {
 		const columns = sample ? Object.keys(sample) : [];
 		res.json({ table: tableName, columns, sample });
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		res.status(500).json({ error: formatDbError(error) });
 	}
 });
 

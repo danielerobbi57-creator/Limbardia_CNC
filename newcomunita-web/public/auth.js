@@ -1,68 +1,8 @@
-const gestioneScopeMap = {
-  Bergamo: {
-    "Bergamo Maria Assunta Cologno": "Uno",
-    "Bergamo S.Antonio da Padova": "Due",
-  },
-  Brescia: {
-    "Brescia Chiari": "Tre",
-    "Brescia Erbanno": "Quattro",
-    "Brescia Gottolengo": "Cinque",
-    "Brescia Nozza": "Sei",
-    "Brescia San Pancrazio": "Sette",
-    "Brescia Santissima Trinità": "Otto",
-    "Brescia Verolanova": "Nove",
-    "Brescia Volta": "Dieci",
-  },
-  Cremona: {
-    "Cremona Cassano D'Adda": "Undici",
-    "Cremona Sant'Ilario": "Dodici",
-    "Cremona Viadana": "Tredici",
-  },
-  Fidenza: {
-    "Fidenza Pellegrino Parmense": "Quattordici",
-    "Fidenza San Pedretto": "Quindici",
-  },
-  Mantova: {
-    "Mantova San Pio X": "Sedici",
-  },
-  Milano: {
-    "Milano Baggio": "Diciassette",
-    "Milano Madonna dei poveri": "Diciotto",
-    "Milano Mezzate": "Diciannove",
-    "Milano S. Benedetto Don Orione": "Venti",
-    "Milano S. Giovanni Crisostomo": "Ventuno",
-    "Milano San Donato": "Ventidue",
-    "Milano San Gerolamo Emiliani": "Ventitre",
-    "Milano San Martino": "Ventiquattro",
-    "Milano Sant' Agostino": "Venticonque",
-    "Milano Santa Rita": "Ventisei",
-    "Milano Santi Nabore e Felice": "Ventisette",
-    "Milano Zivido": "Ventotto",
-  },
-  Pavia: {
-    "Pavia San Francesco": "Ventinove",
-    "Pavia Santa Maria della Scala": "Trenta",
-  },
-  Piacenza: {
-    "Piacenza Borgonovo Val Tidone": "Trentuno",
-    "Piacenza Caorso": "Trentadue",
-    "Piacenza Sacra Famiglia": "Trentatre",
-    "Piacenza San Giuseppe Operaio": "Trentaquattro",
-    "Piacenza Santi Angeli Custodi": "Trentacinque",
-    "Piacenza Santissima Trinità": "Trentasei",
-  },
-  Verona: {
-    "Verona Borgonuovo Beata Vergine Maria": "Trentasette",
-    "Verona Cà degli Oppi": "Trentotto",
-    "Verona Carcere": "Trentanove",
-    "Verona Madonna della Fraternità": "Quaranta",
-    "Verona Polpenazze": "Quarantuno",
-    "Verona San Pietro Apostolo": "Quarantadue",
-    "Verona Sanguinetto": "Quarantatre",
-    "Verona Santa Teresa": "Quarantaquattro",
-    "Verona Tempio Votivo": "Quarantacinque",
-  },
-};
+// Diocesi disponibili per utente Gestione (devono corrispondere alle password in server.js)
+const gestioneDiocesiList = [
+  "Bergamo", "Brescia", "Cremona", "Fidenza",
+  "Mantova", "Milano", "Pavia", "Piacenza", "Verona"
+];
 
 const auth = {
   isAuthenticated: false,
@@ -86,32 +26,21 @@ const auth = {
     const togglePasswordBtn = document.getElementById("toggleLoginPassword");
     const userIdInput = document.getElementById("loginUserId");
     const diocesiSelect = document.getElementById("loginDiocesi");
-    const parrocchiaSelect = document.getElementById("loginParrocchia");
 
     if (loginForm) {
       loginForm.addEventListener("submit", (e) => this.handleLogin(e));
     }
-
     if (logoutBtn) {
       logoutBtn.addEventListener("click", () => this.logout());
     }
-
     if (togglePasswordBtn) {
-      togglePasswordBtn.addEventListener("click", () =>
-        this.toggleLoginPassword(togglePasswordBtn)
-      );
+      togglePasswordBtn.addEventListener("click", () => this.toggleLoginPassword(togglePasswordBtn));
     }
-
     if (userIdInput) {
       userIdInput.addEventListener("input", () => this.handleUserIdChange());
     }
-
     if (diocesiSelect) {
       diocesiSelect.addEventListener("change", () => this.handleDiocesiChange());
-    }
-
-    if (parrocchiaSelect) {
-      parrocchiaSelect.addEventListener("change", () => this.handleUserIdChange());
     }
   },
 
@@ -120,7 +49,6 @@ const auth = {
     const userId = document.getElementById("loginUserId").value.trim();
     const password = document.getElementById("loginPassword").value;
     const diocesi = document.getElementById("loginDiocesi").value;
-    const parrocchia = document.getElementById("loginParrocchia").value;
     const errorEl = document.getElementById("loginError");
     const isGestione = userId === "Gestione";
 
@@ -135,17 +63,18 @@ const auth = {
       if (errorEl) {
         errorEl.textContent = "Seleziona una diocesi.";
       }
+      // Blocca la richiesta password se manca la diocesi
+      document.getElementById("loginPassword").disabled = true;
+      document.getElementById("toggleLoginPassword").disabled = true;
       return;
     }
-
-    if (isGestione && !parrocchia) {
+    if (isGestione && !password) {
       if (errorEl) {
-        errorEl.textContent = "Seleziona una parrocchia.";
+        errorEl.textContent = "Inserisci la password.";
       }
       return;
     }
-
-    if (!password) {
+    if (!isGestione && !password) {
       if (errorEl) {
         errorEl.textContent = "Inserisci la password.";
       }
@@ -156,7 +85,7 @@ const auth = {
       const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, password, diocesi, parrocchia }),
+        body: JSON.stringify({ userId, password, diocesi }),
       });
 
       if (!res.ok) {
@@ -202,7 +131,7 @@ const auth = {
     const passwordInput = document.getElementById("loginPassword");
     const togglePasswordBtn = document.getElementById("toggleLoginPassword");
     const diocesiSelect = document.getElementById("loginDiocesi");
-    const parrocchiaSelect = document.getElementById("loginParrocchia");
+    // Campo parrocchia rimosso
     if (passwordInput && togglePasswordBtn) {
       passwordInput.type = "password";
       togglePasswordBtn.textContent = "Mostra";
@@ -213,12 +142,7 @@ const auth = {
 
     if (diocesiSelect) {
       diocesiSelect.disabled = true;
-      this.fillSelectOptions(diocesiSelect, Object.keys(gestioneScopeMap), "Seleziona diocesi");
-    }
-
-    if (parrocchiaSelect) {
-      parrocchiaSelect.disabled = true;
-      this.fillSelectOptions(parrocchiaSelect, [], "Seleziona parrocchia");
+      this.fillSelectOptions(diocesiSelect, gestioneDiocesiList, "Seleziona diocesi");
     }
 
     this.handleUserIdChange();
@@ -282,8 +206,8 @@ const auth = {
 
     if (this.isAuthenticated && this.currentUser) {
       const scopeLabel =
-        this.scope && this.scope.diocesiDescrizione && this.scope.parrocchiaDescrizione
-          ? ` (${this.scope.diocesiDescrizione} / ${this.scope.parrocchiaDescrizione})`
+        this.scope && this.scope.diocesiDescrizione
+          ? ` (${this.scope.diocesiDescrizione})`
           : "";
       badge.textContent = `Utente: ${this.currentUser}${scopeLabel}`;
       badge.style.display = "inline-flex";
@@ -420,23 +344,9 @@ const auth = {
     selectEl.innerHTML = options;
   },
 
-  fillParrocchieForDiocesi(diocesi, keepCurrentSelection = true) {
-    const parrocchiaSelect = document.getElementById("loginParrocchia");
-    if (!parrocchiaSelect) {
-      return;
-    }
-    const previousValue = keepCurrentSelection ? parrocchiaSelect.value : "";
-    const parrocchie = diocesi ? Object.keys(gestioneScopeMap[diocesi] || {}) : [];
-    this.fillSelectOptions(parrocchiaSelect, parrocchie, "Seleziona parrocchia");
-    if (keepCurrentSelection && previousValue && parrocchie.includes(previousValue)) {
-      parrocchiaSelect.value = previousValue;
-    }
-  },
-
   handleUserIdChange() {
     const userId = document.getElementById("loginUserId")?.value.trim() || "";
     const diocesiSelect = document.getElementById("loginDiocesi");
-    const parrocchiaSelect = document.getElementById("loginParrocchia");
     const passwordInput = document.getElementById("loginPassword");
     const togglePasswordBtn = document.getElementById("toggleLoginPassword");
     const isGestione = userId === "Gestione";
@@ -445,40 +355,33 @@ const auth = {
       diocesiSelect.disabled = !isGestione;
       if (!isGestione) {
         diocesiSelect.value = "";
+        this.fillSelectOptions(diocesiSelect, gestioneDiocesiList, "Seleziona diocesi");
+      } else if (!diocesiSelect.options || diocesiSelect.options.length <= 1) {
+        // Popola la lista diocesi con i valori statici
+        this.fillSelectOptions(diocesiSelect, gestioneDiocesiList, "Seleziona diocesi");
       }
     }
 
-    if (parrocchiaSelect) {
-      if (!isGestione) {
-        this.fillSelectOptions(parrocchiaSelect, [], "Seleziona parrocchia");
-        parrocchiaSelect.disabled = true;
-      } else {
-        const diocesi = diocesiSelect?.value || "";
-        if (!diocesi) {
-          this.fillSelectOptions(parrocchiaSelect, [], "Seleziona parrocchia");
-        }
-        parrocchiaSelect.disabled = !diocesi;
-      }
-    }
-
+    // Sblocca password solo se Gestione e diocesi selezionata, oppure se non è Gestione
     if (passwordInput && togglePasswordBtn) {
-      const canTypePassword = !isGestione || Boolean(parrocchiaSelect?.value);
-      passwordInput.disabled = !canTypePassword;
-      togglePasswordBtn.disabled = !canTypePassword;
-      if (!canTypePassword) {
-        passwordInput.value = "";
+      if (!isGestione) {
+        passwordInput.disabled = false;
+        togglePasswordBtn.disabled = false;
+      } else {
+        if (diocesiSelect && diocesiSelect.value) {
+          passwordInput.disabled = false;
+          togglePasswordBtn.disabled = false;
+        } else {
+          passwordInput.disabled = true;
+          togglePasswordBtn.disabled = true;
+          passwordInput.value = "";
+        }
       }
     }
   },
 
   handleDiocesiChange() {
-    const diocesiSelect = document.getElementById("loginDiocesi");
-    const parrocchiaSelect = document.getElementById("loginParrocchia");
-    const diocesi = diocesiSelect?.value || "";
-    this.fillParrocchieForDiocesi(diocesi, false);
-    if (parrocchiaSelect) {
-      parrocchiaSelect.disabled = !diocesi;
-    }
+    // Aggiorna lo stato della password quando cambia la diocesi
     this.handleUserIdChange();
   },
 };

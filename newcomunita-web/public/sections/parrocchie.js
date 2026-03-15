@@ -2,6 +2,48 @@ import { state, els } from "../js/state.js";
 import { setStatus, isPlaceholderValue, populateSelect } from "../js/utils.js";
 import { apiFetch } from "../js/api.js";
 
+export const exportParrocchieCsv = () => {
+  const rows = state.parrocchieList.filter((row) => !isPlaceholderValue(row.descrizione));
+  if (!rows.length) { alert("Nessun dato da esportare."); return; }
+  const csvRows = rows.map(row => ({
+    Cod: row.id ?? "",
+    Diocesi: row.diocesiDescrizione ?? "",
+    Parrocchia: row.descrizione ?? "",
+    Vescovo: row.vescovo ?? "",
+    Parroco: row.parroco ?? "",
+    Telefono: row.telefono ?? "",
+    "E-Mail": row.email ?? ""
+  }));
+  const header = [
+    "Cod.",
+    "Diocesi",
+    "Parrocchia",
+    "Vescovo",
+    "Parroco",
+    "Telefono",
+    "E-Mail"
+  ].join(";");
+  const csv = [
+    header,
+    ...csvRows.map(r => [
+      r.Cod,
+      r.Diocesi,
+      r.Parrocchia,
+      r.Vescovo,
+      r.Parroco,
+      r.Telefono,
+      r["E-Mail"]
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";") )
+  ].join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "Parrocchie.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 export const clearParrocchiaDetails = () => {
   els.parrocchiaForm.reset();
   state.selectedParrocchiaId = null;
@@ -25,6 +67,20 @@ export const fillParrocchiaDetails = (row) => {
   els.parrocchiaEmailEdit.value = row.email || "";
 };
 
+export const fetchCswParrocchia = async (id) => {
+  try {
+    const res = await apiFetch(`/api/parrocchie/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error("Errore nel recupero della riga.");
+    const row = await res.json();
+    state.selectedParrocchiaId = row.id;
+    fillParrocchiaDetails(row);
+    renderParrocchieList();
+    openParrocchiaModal();
+  } catch (e) {
+    alert(e.message || "Accesso negato o record non trovato.");
+  }
+};
+
 export const renderParrocchieList = () => {
   els.parrocchieListBody.innerHTML = "";
   const visibleRows = state.parrocchieList.filter((row) => !isPlaceholderValue(row.descrizione));
@@ -39,6 +95,9 @@ export const renderParrocchieList = () => {
   }
 
   visibleRows.forEach((row) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "list-item-wrapper";
+
     const item = document.createElement("button");
     item.type = "button";
     item.className = "list-item";
@@ -56,7 +115,9 @@ export const renderParrocchieList = () => {
       item.classList.add("active");
     }
     item.addEventListener("click", () => selectParrocchia(row.id));
-    els.parrocchieListBody.appendChild(item);
+
+    wrapper.appendChild(item);
+    els.parrocchieListBody.appendChild(wrapper);
   });
 };
 
@@ -116,6 +177,7 @@ export const saveParrocchia = async () => {
     if (!res.ok) throw new Error("Errore durante il salvataggio");
     setStatus("Salvato.");
     await loadParrocchieList();
+    closeParrocchiaModal();
   } catch (error) {
     setStatus(error.message);
   }

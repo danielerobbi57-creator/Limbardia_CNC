@@ -2,6 +2,42 @@ import { state, els } from "../js/state.js";
 import { setStatus, isPlaceholderValue, populateSelect } from "../js/utils.js";
 import { apiFetch } from "../js/api.js";
 
+export const exportDiocesiCsv = () => {
+  const rows = state.diocesi.filter((row) => !isPlaceholderValue(row.descrizione));
+  if (!rows.length) { alert("Nessun dato da esportare."); return; }
+  const csvRows = rows.map(row => ({
+    Cod: row.id ?? "",
+    Diocesi: row.descrizione ?? "",
+    Vescovo: row.vescovo ?? "",
+    Telefono: row.telefono ?? "",
+    "E-Mail": row.email ?? ""
+  }));
+  const header = [
+    "Cod.",
+    "Diocesi",
+    "Vescovo",
+    "Telefono",
+    "E-Mail"
+  ].join(";");
+  const csv = [
+    header,
+    ...csvRows.map(r => [
+      r.Cod,
+      r.Diocesi,
+      r.Vescovo,
+      r.Telefono,
+      r["E-Mail"]
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";") )
+  ].join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "Diocesi.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 export const clearDiocesiDetails = () => {
   els.diocesiForm.reset();
   state.selectedDiocesiId = null;
@@ -24,6 +60,20 @@ export const fillDiocesiDetails = (row) => {
   els.diocesiEmailEdit.value = row.email || "";
 };
 
+export const fetchCswDiocesi = async (id) => {
+  try {
+    const res = await apiFetch(`/api/diocesi/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error("Errore nel recupero della riga.");
+    const row = await res.json();
+    state.selectedDiocesiId = row.id;
+    fillDiocesiDetails(row);
+    renderDiocesiList();
+    openDiocesiModal();
+  } catch (e) {
+    alert(e.message || "Accesso negato o record non trovato.");
+  }
+};
+
 export const renderDiocesiList = () => {
   els.diocesiListBody.innerHTML = "";
   const visibleRows = state.diocesi.filter((row) => !isPlaceholderValue(row.descrizione));
@@ -38,6 +88,9 @@ export const renderDiocesiList = () => {
   }
 
   visibleRows.forEach((row) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "list-item-wrapper";
+
     const item = document.createElement("button");
     item.type = "button";
     item.className = "list-item";
@@ -54,7 +107,9 @@ export const renderDiocesiList = () => {
       item.classList.add("active");
     }
     item.addEventListener("click", () => selectDiocesi(row.id));
-    els.diocesiListBody.appendChild(item);
+
+    wrapper.appendChild(item);
+    els.diocesiListBody.appendChild(wrapper);
   });
 };
 
@@ -91,6 +146,21 @@ export const loadDiocesi = async () => {
   if (els.selezioneDiocesiSelect) {
     populateSelect(els.selezioneDiocesiSelect, state.diocesi, "Tutte le diocesi");
   }
+
+  // Se utente Gestione: pre-seleziona e blocca SOLO i select di Comunità/AltriF
+  const scope = window.appPermissions && window.appPermissions.scope;
+  if (scope && scope.diocesiId) {
+    const diocesiIdStr = String(scope.diocesiId);
+    const selectsToLock = [
+      els.diocesiSelect,
+      els.altriDiocesiSelect,
+    ];
+    selectsToLock.forEach((sel) => {
+      if (!sel) return;
+      sel.value = diocesiIdStr;
+      sel.disabled = true;
+    });
+  }
 };
 
 export const saveDiocesi = async () => {
@@ -115,6 +185,7 @@ export const saveDiocesi = async () => {
     setStatus("Salvato.");
     await loadDiocesi();
     renderDiocesiList();
+    closeDiocesiModal();
   } catch (error) {
     setStatus(error.message);
   }

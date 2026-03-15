@@ -8,56 +8,57 @@
   </head>
   <body>
     <div id="loginPage" class="login-page is-visible">
-      <div class="login-card">
-        <h1 class="cnc-title">Cammino Neocatecumenale Lombardia</h1>
-        <form id="loginForm" autocomplete="off">
-          <label>
-            User ID
-            <input
-              type="text"
-              id="loginUserId"
-              placeholder="Inserisci user ID"
-              required
-              value="Daniele"
-              autocomplete="off"
-            />
-          </label>
-          <label>
-            Diocesi
-            <select id="loginDiocesi" disabled>
-              <option value="">Seleziona diocesi</option>
-            </select>
-          </label>
-          <label>
-            Parrocchia
-            <select id="loginParrocchia" disabled>
-              <option value="">Seleziona parrocchia</option>
-            </select>
-          </label>
-          <label>
-            Password
-            <div class="password-field">
+      <div style="display: flex; align-items: stretch; height: 100%;">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+          <img src="Icona.jpg" alt="Icona" style="width: 100%; height: 100%; object-fit: cover; border-radius: 18px;" />
+        </div>
+        <div class="login-card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+          <h1 class="cnc-title">Cammino Neocatecumenale Lombardia</h1>
+          <form id="loginForm" autocomplete="off">
+            <label>
+              User ID
               <input
-                type="password"
-                id="loginPassword"
-                placeholder="Inserisci password"
-                value="Beowolf1@"
+                type="text"
+                id="loginUserId"
+                placeholder="Inserisci user ID"
                 required
-                autocomplete="new-password"
+                /* Valore di default per facilitare i test, rimuovere in produzione */
+                value="Daniele"
+                autocomplete="off"
               />
-              <button
-                type="button"
-                id="toggleLoginPassword"
-                class="password-toggle"
-                aria-pressed="false"
-              >
-                Mostra
-              </button>
-            </div>
-          </label>
-          <button type="submit" class="primary">Accedi</button>
-        </form>
-        <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
+            </label>
+            <label>
+              Diocesi
+              <select id="loginDiocesi" disabled>
+                <option value="">Seleziona diocesi</option>
+              </select>
+            </label>
+            <label>
+              Password
+              <div class="password-field">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  placeholder="Inserisci password"
+                  /°* Valore di default per facilitare i test, rimuovere in produzione *°/
+                  value="Beowolf1@"
+                  required
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  id="toggleLoginPassword"
+                  class="password-toggle"
+                  aria-pressed="false"
+                >
+                  Mostra
+                </button>
+              </div>
+            </label>
+            <button type="submit" class="primary">Accedi</button>
+          </form>
+          <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
+        </div>
       </div>
     </div>
 
@@ -107,6 +108,7 @@
               <h2>Comunita</h2>
               <div class="list-header-actions">
                 <button type="button" id="comunitaInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="comunitaExportCsvBtn">Estrai Dati</button>
                 <span id="listCount" class="pill">0</span>
               </div>
             </div>
@@ -114,9 +116,7 @@
               <span>Com.</span>
               <span>Responsabile</span>
               <span>Telefono</span>
-              <span>Nata</span>
               <span>Email</span>
-              <span>N.Frat</span>
             </div>
             <div id="listBody" class="list-body"></div>
           </section>
@@ -145,6 +145,7 @@
               <h2>Altri fratelli</h2>
               <div class="list-header-actions">
                 <button type="button" id="altriInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="altriExportCsvBtn">Estrai Dati</button>
                 <span id="altriListCount" class="pill">0</span>
               </div>
             </div>
@@ -152,9 +153,7 @@
               <span>Com.</span>
               <span>Responsabile</span>
               <span>Telefono</span>
-              <span>Nata</span>
               <span>Email</span>
-              <span>N.Frat</span>
             </div>
             <div id="altriListBody" class="list-body"></div>
           </section>
@@ -167,7 +166,7 @@
               <div class="list-header-actions">
                 <button type="button" id="selezioneResetBtn">Reset</button>
                 <button type="button" id="selezioneGenerateBtn" class="primary">Conferma</button>
-                <button type="button" id="selezioneExportCsvBtn">CSV</button>
+                <button type="button" id="selezioneExportCsvBtn">Estrai Dati</button>
               </div>
             </div>
 
@@ -186,13 +185,15 @@
               <label><input type="checkbox" id="selezioneCollaboratoreZona" /> Collaboratore di zona</label>
               <label><input type="checkbox" id="selezioneOstiario" /> Ostiario</label>
               <label><input type="checkbox" id="selezionePrimaComunita" /> Prima Comunita</label>
-              <label><input type="checkbox" id="selezioneItineranti" /> Itineranti</label>
+              <label><input type="checkbox" id="selezioneItineranti" /> Seguita Itineranti</label>
+              <label><input type="checkbox" id="selezioneCatechesiInCarcere" /> Catechesi in Carcere</label>
               <label><input type="checkbox" id="selezioneScrutatio" /> Scrutatio</label>
               <label><input type="checkbox" id="selezionePellegrinaggi" /> Pellegrinaggi</label>
               <label><input type="checkbox" id="selezionePostcresima" /> Postcresima</label>
               <label><input type="checkbox" id="selezioneDeveFareAnnuncio" /> Deve fare annuncio</label>
               <label><input type="checkbox" id="selezioneInizioCorsoCatechisti" /> Inizio corso catechisti</label>
               <label><input type="checkbox" id="selezioneInizioCorsoResponsabili" /> Inizio corso responsabili</label>
+              <label><input type="checkbox" id="selezioneAltreComunita" /> Altre Comunità</label>
             </div>
 
             <section class="list selezione-output">
@@ -218,7 +219,10 @@
           <section class="list">
             <div class="list-header">
               <h2>Diocesi</h2>
-              <span id="diocesiCount" class="pill">0</span>
+              <div class="list-header-actions">
+                <button type="button" id="diocesiExportCsvBtn">Estrai Dati</button>
+                <span id="diocesiCount" class="pill">0</span>
+              </div>
             </div>
             <div class="list-grid list-grid--head list-grid--diocesi">
               <span>Diocesi</span>
@@ -240,7 +244,10 @@
           <section class="list">
             <div class="list-header">
               <h2>Parrocchie</h2>
-              <span id="parrocchieCount" class="pill">0</span>
+              <div class="list-header-actions">
+                <button type="button" id="parrocchieExportCsvBtn">Estrai Dati</button>
+                <span id="parrocchieCount" class="pill">0</span>
+              </div>
             </div>
             <div class="list-grid list-grid--head list-grid--parrocchie">
               <span>Parrocchia</span>
@@ -256,7 +263,10 @@
           <section class="list">
             <div class="list-header">
               <h2>Tappe</h2>
-              <span id="tappeCount" class="pill">0</span>
+              <div class="list-header-actions">
+                <button type="button" id="tappeExportCsvBtn">Estrai Dati</button>
+                <span id="tappeCount" class="pill">0</span>
+              </div>
             </div>
             <div class="list-grid list-grid--head list-grid--tappe">
               <span>ID</span>
@@ -273,6 +283,7 @@
               <h2>Passaggi</h2>
               <div class="list-header-actions">
                 <button type="button" id="passaggiInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="passaggiExportCsvBtn">Estrai Dati</button>
                 <button type="button" id="passaggiDeleteAllBtn">Cancella tutto</button>
                 <span id="passaggiCount" class="pill">0</span>
               </div>
@@ -298,6 +309,7 @@
               <h2>Catechesi</h2>
               <div class="list-header-actions">
                 <button type="button" id="catechesiInsertBtn" class="primary">+ Inserisci</button>
+                <button type="button" id="catechesiExportCsvBtn">Estrai Dati</button>
                 <button type="button" id="catechesiDeleteAllBtn">Cancella tutto</button>
                 <span id="catechesiCount" class="pill">0</span>
               </div>
@@ -331,72 +343,101 @@
           </header>
           <form id="detailForm" autocomplete="off">
             <div class="grid">
-              <label>
+              <label id="modalFieldDiocesi">
                 Diocesi
                 <input type="text" id="diocesiDescrizione" readonly />
               </label>
-              <label>
+              <label id="modalFieldAltriDiocesi" style="display:none">
+                Diocesi
+                <select id="modalAltriDiocesiSelect"></select>
+              </label>
+              <label id="modalFieldParrocchia">
                 Parrocchia
                 <input type="text" id="parrocchiaDescrizione" readonly />
               </label>
+              <label id="modalFieldAltriParrocchia" style="display:none">
+                Parrocchia
+                <select id="modalAltriParrocchiaSelect"></select>
+              </label>
               <label>
-                Comunita
+                Comunità (Nr)
                 <input type="text" id="comunita" />
-              </label>
-              <label>
-                Numero catechisti
-                <input type="number" id="numerocatechisti" />
-              </label>
-              <label>
-                N. Fratelli
-                <input type="number" id="NTC" />
-              </label>
-              <label>
-                Frequentanti
-                <input type="number" id="NRF" />
-              </label>
-              <label>
-                Nata
-                <input type="date" id="nata" />
               </label>
               <label>
                 Tappa
                 <select id="tappaDescrizione"></select>
               </label>
               <label>
-                Data ultimo passaggio
-                <input type="date" id="dataPassaggio" />
+                Data Tappa
+                <input type="text" id="dataTappa" />
               </label>
               <label>
-                Responsabile
-                <input type="text" id="responsabile" />
+                Nr Fratelli
+                <input type="text" id="nrFratelli" />
               </label>
               <label>
-                Telefono
-                <input type="text" id="telefono" />
+                Nr Catechisti
+                <input type="number" id="nrCatechisti" />
               </label>
               <label>
-                Email
-                <input type="email" id="email" />
+                Periodo Nascita
+                <input type="text" id="pedriodoNascita" />
               </label>
+              <label>
+                <span id="labelNomeResponsabile">Nome Responsabile</span>
+                <input type="text" id="nomeResponsabile" />
+              </label>
+              <label>
+                <span id="labelTelefonoResponsabile">Telefono Responsabile</span>
+                <input type="text" id="telefonoResponsabile" />
+              </label>
+              <label>
+                <span id="labelEmailResponsabile">Email Responsabile</span>
+                <input type="email" id="emailResponsabile" />
+              </label>
+              <label>
+                Equipe Catechisti
+                <input type="text" id="equipeCatechisti" />
+              </label>
+              <label>
+                Capo Equipe
+                <input type="text" id="capoEquipe" />
+              </label>
+              <label>
+                Tel. Capo Equipe
+                <input type="text" id="telefonoCapoEquipe" />
+              </label>
+              <label>
+                Email Capo Equipe
+                <input type="email" id="emailCapoEquipe" />
+              </label>
+              <label>Fratello 1 <input type="text" id="fratello1" /></label>
+              <label>Fratello 2 <input type="text" id="fratello2" /></label>
+              <label>Fratello 3 <input type="text" id="fratello3" /></label>
+              <label>Fratello 4 <input type="text" id="fratello4" /></label>
+              <label>Fratello 5 <input type="text" id="fratello5" /></label>
+              <label>Fratello 6 <input type="text" id="fratello6" /></label>
+              <label>Fratello 7 <input type="text" id="fratello7" /></label>
+              <label>Fratello 8 <input type="text" id="fratello8" /></label>
+              <label>Fratello 9 <input type="text" id="fratello9" /></label>
+              <label>Fratello 10 <input type="text" id="fratello10" /></label>
             </div>
 
             <div class="checks">
               <label><input type="checkbox" id="collaboratoreZona" /> Collaboratore zona</label>
-              <label><input type="checkbox" id="backup" /> Backup</label>
               <label><input type="checkbox" id="ostiario" /> Ostiario</label>
-              <label><input type="checkbox" id="primaComunita" /> 1^Com.</label>
+              <label><input type="checkbox" id="primaComunita" /> 1^ Com.</label>
               <label><input type="checkbox" id="altrecomunita" /> Altre Com.</label>
-              <label><input type="checkbox" id="nomail" /> No mail</label>
-              <label><input type="checkbox" id="carcere" /> Carcere</label>
-              <label><input type="checkbox" id="scrutatio" /> Scrutatio</label>
-              <label><input type="checkbox" id="pellegrinaggi" /> Pellegrinaggi</label>
               <label><input type="checkbox" id="postCresima" /> Post Cresima</label>
-              <label><input type="checkbox" id="seguitaitineranti" /> Seguita itineranti</label>
-              <label><input type="checkbox" id="inizioCorsoItineranti" /> Inizio corso itineranti</label>
-              <label><input type="checkbox" id="inizioCorsoResponsabili" /> Inizio corso responsabili</label>
+              <label><input type="checkbox" id="eUnaComunita" /> È una Comunità</label>
+              <label><input type="checkbox" id="catechesiInCarcere" /> Catechesi in Carcere</label>
               <label><input type="checkbox" id="deveFareAnnuncio" /> Deve fare annuncio</label>
-              <label><input type="checkbox" id="contaPerComunita" /> Conta per comunita</label>
+              <label><input type="checkbox" id="pellegrinaggiRagazzi" /> Pellegrinaggi Ragazzi</label>
+              <label><input type="checkbox" id="corsoItineranti" /> Corso Itineranti</label>
+              <label><input type="checkbox" id="corsoResponsabili" /> Corso Responsabili</label>
+              <label><input type="checkbox" id="seguitaitineranti" /> Seguita itineranti</label>
+              <label><input type="checkbox" id="scrutatio" /> Scrutatio</label>
+              <label><input type="checkbox" id="cancellato" /> Cancellato</label>
             </div>
           </form>
         </div>

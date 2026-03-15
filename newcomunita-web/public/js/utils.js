@@ -48,11 +48,12 @@ export const parseComunitaNumber = (value) => {
   return Number.isFinite(num) ? num : 0;
 };
 
+
 export const filterComunitaRows = (rows) =>
-  rows.filter((row) => parseComunitaNumber(row.comunita) > 0);
+  rows.filter((row) => Boolean(row.eUnaComunita));
 
 export const filterAltriFratelliRows = (rows) =>
-  rows.filter((row) => parseComunitaNumber(row.comunita) < 1);
+  rows.filter((row) => !row.eUnaComunita);
 
 export const getComunitaSectionForLoad = () =>
   state.activeSection === "altri-fratelli" ? "altri-fratelli" : "comunita";
@@ -71,6 +72,7 @@ export const getComunitaFilterSelects = () => {
 };
 
 export const populateSelect = (select, items, label) => {
+  if (!select) return;
   select.innerHTML = "";
   const optAll = document.createElement("option");
   optAll.value = "";
